@@ -6,6 +6,7 @@ import { ScrollReveal } from './ScrollReveal';
 import { MagneticElement } from './MagneticElement';
 import { LayoutGrid, List, ArrowUpRight, FolderGit2, Braces, Globe, Layers, PenTool } from 'lucide-react';
 import { useScrollVelocitySkew } from '../hooks/useScrollVelocitySkew';
+import { ReticleButton } from './ReticleButton';
 
 interface ProjectsSectionProps {
   onSelectProject: (project: RealProject) => void;
@@ -66,37 +67,29 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-            {/* View Mode Segmented Control */}
-            <div className="inline-flex p-1 rounded-xl bg-[#15100c]/85 border border-[#e8b975]/15 backdrop-blur-md">
-              <button
-                type="button"
+          <div className="flex flex-wrap items-center gap-4 self-start lg:self-auto">
+            {/* View Mode Controls */}
+            <div className="inline-flex items-center gap-2">
+              <ReticleButton
+                size="xs"
+                active={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all whitespace-nowrap shrink-0 ${
-                  viewMode === 'grid'
-                    ? 'bg-[#f5efe6] text-[#0a0705] font-semibold shadow-sm'
-                    : 'text-[#b8a998] hover:text-[#f5efe6]'
-                }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" />
+                <LayoutGrid className={`w-3.5 h-3.5 ${viewMode === 'grid' ? 'text-[#f5cc7a] icon-glow' : 'text-[#b8a998]'}`} />
                 <span className="hidden sm:inline">Staggered</span>
-              </button>
-              <button
-                type="button"
+              </ReticleButton>
+              <ReticleButton
+                size="xs"
+                active={viewMode === 'index'}
                 onClick={() => setViewMode('index')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all whitespace-nowrap shrink-0 ${
-                  viewMode === 'index'
-                    ? 'bg-[#f5efe6] text-[#0a0705] font-semibold shadow-sm'
-                    : 'text-[#b8a998] hover:text-[#f5efe6]'
-                }`}
               >
-                <List className="w-3.5 h-3.5" />
+                <List className={`w-3.5 h-3.5 ${viewMode === 'index' ? 'text-[#f5cc7a] icon-glow' : 'text-[#b8a998]'}`} />
                 <span className="hidden sm:inline">Index</span>
-              </button>
+              </ReticleButton>
             </div>
 
             {/* Interactive Category Filter Bar */}
-            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#15100c]/85 border border-[#e8b975]/15 backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-2">
               {categories.map((cat) => {
                 const isActive = filter === cat.label;
                 const CatIcon =
@@ -109,21 +102,25 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
                     : Braces;
                 return (
                   <MagneticElement key={cat.label} radius={45} strength={0.25} innerStrength={0.1}>
-                    <button
-                      type="button"
+                    <ReticleButton
+                      size="xs"
+                      active={isActive}
                       onClick={() => setFilter(cat.label)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                        isActive
-                          ? 'bg-[#f5efe6] text-[#0a0705] font-semibold shadow-sm'
-                          : 'text-[#b8a998] hover:text-[#f5efe6] hover:bg-[#e8b975]/10'
-                      }`}
                     >
-                      <CatIcon className={`w-3 h-3 stroke-[1.6] ${isActive ? '' : 'text-[#f0b351]/90 icon-glow'}`} />
+                      <CatIcon
+                        className={`w-3 h-3 stroke-[1.6] ${
+                          isActive ? 'text-[#f5cc7a] icon-glow' : 'text-[#f0b351]/90 icon-glow'
+                        }`}
+                      />
                       <span>{cat.label}</span>
-                      <span className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-[#5c4328]' : 'text-[#847463]'}`}>
+                      <span
+                        className={`font-mono text-[10px] tabular-nums ${
+                          isActive ? 'text-[#f5cc7a]/90' : 'text-[#847463]'
+                        }`}
+                      >
                         {cat.count}
                       </span>
-                    </button>
+                    </ReticleButton>
                   </MagneticElement>
                 );
               })}

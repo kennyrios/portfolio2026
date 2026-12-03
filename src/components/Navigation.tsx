@@ -3,6 +3,7 @@ import { Menu, X, ArrowUpRight } from 'lucide-react';
 import { KennyLogo } from './KennyLogo';
 import { useLenis } from '../context/LenisContext';
 import { MagneticElement } from './MagneticElement';
+import { ReticleButton } from './ReticleButton';
 
 interface NavigationProps {
   onContactClick: () => void;
@@ -68,24 +69,24 @@ export const Navigation: React.FC<NavigationProps> = ({ onContactClick }) => {
         {/* Zone 3: Single Primary Action */}
         <div className="flex items-center gap-3 shrink-0">
           <MagneticElement radius={60} strength={0.35}>
-            <button
-              type="button"
-              onClick={onContactClick}
-              className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-[#0a0705] bg-[#f5efe6] hover:bg-[#f0b351] rounded-full transition-colors whitespace-nowrap shrink-0 shadow-lg cursor-pointer"
-            >
+            <ReticleButton size="sm" onClick={onContactClick}>
               <span>Let’s Talk</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+            </ReticleButton>
           </MagneticElement>
 
-          <button
-            type="button"
+          <ReticleButton
+            size="icon"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-[#b8a998] hover:text-[#f5efe6] focus-visible:outline-none"
+            className="md:hidden text-[#b8a998]"
             aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            {mobileMenuOpen ? (
+              <X className="w-4 h-4 text-[#f0b351] icon-glow" />
+            ) : (
+              <Menu className="w-4 h-4 text-[#f0b351] icon-glow" />
+            )}
+          </ReticleButton>
         </div>
       </div>
 

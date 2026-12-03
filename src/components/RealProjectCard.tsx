@@ -3,6 +3,7 @@ import { RealProject } from '../types/portfolio';
 import { ExternalLink, Globe, ArrowUpRight, Code2, Layers, PenTool, Terminal } from 'lucide-react';
 import { MagneticElement } from './MagneticElement';
 import { useCardParallax } from '../hooks/useCardParallax';
+import { ReticleButton } from './ReticleButton';
 
 interface RealProjectCardProps {
   project: RealProject;
@@ -206,28 +207,28 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
           <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
             {project.liveUrl && (
               <MagneticElement radius={55} strength={0.28}>
-                <a
+                <ReticleButton
                   href={project.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-medium bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  size="xs"
                 >
                   <span>Live Site</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                  <ExternalLink className="w-3 h-3 text-[#f0b351] icon-glow" />
+                </ReticleButton>
               </MagneticElement>
             )}
             {project.figmaUrl && (
               <MagneticElement radius={55} strength={0.28}>
-                <a
+                <ReticleButton
                   href={project.figmaUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-medium bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  size="xs"
                 >
                   <span>Figma</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                  <ExternalLink className="w-3 h-3 text-[#f0b351] icon-glow" />
+                </ReticleButton>
               </MagneticElement>
             )}
           </div>

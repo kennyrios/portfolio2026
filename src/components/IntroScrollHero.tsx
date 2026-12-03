@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { KennyLogo } from './KennyLogo';
 import { ArrowDown, Terminal } from 'lucide-react';
 import { useSectionParallax } from '../hooks/useSectionParallax';
+import { ReticleButton } from './ReticleButton';
 import bgSunUrl from '../assets/bg_sun.jpeg';
 import heroVideoUrl from '../assets/kenny-animation.mp4';
 
@@ -231,14 +232,14 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
           Full-Stack Developer & Solutions Architect
         </p>
 
-        <button
-          type="button"
+        <ReticleButton
+          size="lg"
           onClick={onScrollDown}
-          className="pointer-events-auto mt-2 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#f5efe6] hover:bg-[#f0b351] text-[#0a0705] text-xs font-semibold tracking-wide transition-all shadow-[0_12px_30px_rgba(0,0,0,0.45)] cursor-pointer group hover:scale-[1.02] whitespace-nowrap"
+          className="pointer-events-auto mt-2 group"
         >
           <span>Enter Portfolio</span>
-          <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform text-[#0a0705]" />
-        </button>
+          <ArrowDown className="w-3.5 h-3.5 text-[#f0b351] icon-glow group-hover:translate-y-0.5 transition-transform" />
+        </ReticleButton>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { RealProject } from '../types/portfolio';
 import { X, ExternalLink, TrendingUp, CheckCircle, Code2, Globe } from 'lucide-react';
 import { useLenis } from '../context/LenisContext';
 import { MagneticElement } from './MagneticElement';
+import { ReticleButton } from './ReticleButton';
 
 interface RealProjectModalProps {
   project: RealProject | null;
@@ -54,14 +55,13 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
           </div>
 
           <MagneticElement radius={55} strength={0.35}>
-            <button
-              type="button"
+            <ReticleButton
+              size="icon"
               onClick={onClose}
-              className="p-2 text-[#b8a998] hover:text-[#f5efe6] rounded-full hover:bg-[#e8b975]/10 transition-colors cursor-pointer border border-transparent hover:border-[#e8b975]/20"
               aria-label="Close dialog"
             >
-              <X className="w-5 h-5" />
-            </button>
+              <X className="w-4 h-4 text-[#f0b351] icon-glow" />
+            </ReticleButton>
           </MagneticElement>
         </div>
 
@@ -165,28 +165,28 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
             <div className="flex flex-wrap items-center gap-3">
               {project.liveUrl && (
                 <MagneticElement radius={55} strength={0.3}>
-                  <a
+                  <ReticleButton
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#f5efe6] hover:bg-[#f0b351] text-[#0a0705] text-xs font-semibold transition-colors shadow-lg cursor-pointer whitespace-nowrap"
+                    size="md"
                   >
                     <span>Visit Live Website</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+                  </ReticleButton>
                 </MagneticElement>
               )}
               {project.figmaUrl && (
                 <MagneticElement radius={55} strength={0.3}>
-                  <a
+                  <ReticleButton
                     href={project.figmaUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+                    size="md"
                   >
                     <span>View Figma Prototype</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+                  </ReticleButton>
                 </MagneticElement>
               )}
             </div>

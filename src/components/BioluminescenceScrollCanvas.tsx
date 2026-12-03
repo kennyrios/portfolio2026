@@ -249,27 +249,53 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
       lastScrollY = currentScrollY;
 
       // Smooth pointer tracking and fade-in/out of magnetic field
-      mouseX += (targetMouseX - mouseX) * 0.1;
-      mouseY += (targetMouseY - mouseY) * 0.1;
-      pointerStrength += ((pointerActive ? 1 : 0) - pointerStrength) * 0.06;
+      mouseX += (targetMouseX - mouseX) * 0.14;
+      mouseY += (targetMouseY - mouseY) * 0.14;
+      pointerStrength += ((pointerActive ? 1 : 0) - pointerStrength) * 0.08;
 
       const { primary, secondary, accent } = getDepthColors(scrollProgress);
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle atmospheric pointer halo (pure soft ambient light, zero ripples)
+      // Bright layered warm-ochre & candlelight pointer flare (zero water ripples)
       if (pointerStrength > 0.02) {
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        const haloR = 230;
+
+        // 1. Wide warm atmospheric aura
+        const haloR = 320;
         const halo = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, haloR);
-        halo.addColorStop(0, `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${(0.075 * pointerStrength).toFixed(4)})`);
-        halo.addColorStop(0.48, `rgba(${primary.r}, ${primary.g}, ${primary.b}, ${(0.028 * pointerStrength).toFixed(4)})`);
+        halo.addColorStop(0, `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${(0.18 * pointerStrength).toFixed(4)})`);
+        halo.addColorStop(0.42, `rgba(${primary.r}, ${primary.g}, ${primary.b}, ${(0.085 * pointerStrength).toFixed(4)})`);
+        halo.addColorStop(0.75, `rgba(${secondary.r}, ${secondary.g}, ${secondary.b}, ${(0.025 * pointerStrength).toFixed(4)})`);
         halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(mouseX, mouseY, haloR, 0, Math.PI * 2);
         ctx.fill();
+
+        // 2. Bright inner candlelight core
+        const coreR = 115;
+        const core = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, coreR);
+        core.addColorStop(0, `rgba(255, 245, 220, ${(0.28 * pointerStrength).toFixed(4)})`);
+        core.addColorStop(0.38, `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${(0.16 * pointerStrength).toFixed(4)})`);
+        core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(mouseX, mouseY, coreR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Radiant pinpoint shimmer at pointer center
+        const pinR = 28;
+        const pin = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, pinR);
+        pin.addColorStop(0, `rgba(255, 250, 238, ${(0.46 * pointerStrength).toFixed(4)})`);
+        pin.addColorStop(0.5, `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${(0.18 * pointerStrength).toFixed(4)})`);
+        pin.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = pin;
+        ctx.beginPath();
+        ctx.arc(mouseX, mouseY, pinR, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
       }
 
@@ -280,24 +306,24 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
 
       const velocityMag = Math.abs(smoothedVelocity);
       const scrollStream = Math.min(1, velocityMag / 18);
-      const fieldOuterRadius = Math.min(280, Math.max(200, width * 0.19));
-      const fieldOrbitRadius = fieldOuterRadius * 0.48;
+      const fieldOuterRadius = Math.min(380, Math.max(260, width * 0.27));
+      const baseOrbitRadius = fieldOuterRadius * 0.42;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // 1. Multi-harmonic organic curl flow (weightless zero-gravity drift)
-        const nx = p.x * 0.0028;
-        const ny = p.y * 0.0028;
+        // 1. Broad, graceful organic curl flow across the canvas
+        const nx = p.x * 0.0022;
+        const ny = p.y * 0.0022;
         const flowAngle =
-          fastSin(nx * 2.1 + time * 0.24 + p.phase * 0.25) * Math.PI +
-          fastCos(ny * 2.3 - time * 0.19 + p.depth * 1.4) * Math.PI * 0.85;
+          fastSin(nx * 2.0 + time * 0.18 + p.phase * 0.28) * Math.PI +
+          fastCos(ny * 2.1 - time * 0.14 + p.depth * 1.3) * Math.PI * 0.85;
 
-        const baseSpeed = (0.28 + p.depth * 0.38);
-        let ax = fastCos(flowAngle) * baseSpeed * 0.065;
-        let ay = fastSin(flowAngle) * baseSpeed * 0.065 - 0.012 * p.depth; // subtle buoyant lift
+        const baseSpeed = 0.28 + p.depth * 0.36;
+        let ax = fastCos(flowAngle) * baseSpeed * 0.068;
+        let ay = fastSin(flowAngle) * baseSpeed * 0.068 - 0.009 * p.depth;
 
-        // 2. Antigravity magnetic orbital field around cursor (no click waves)
+        // 2. Intermediate Antigravity attraction with airy radial spread around the bright cursor
         let targetExcitation = 0;
         if (pointerStrength > 0.02) {
           const dx = mouseX - p.x;
@@ -311,23 +337,25 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
             const dirX = dx * invDist;
             const dirY = dy * invDist;
 
-            // Tangential swirl vector (orbital rotation around pointer)
+            // Tangential swirl vector (graceful orbital glide)
             const tangX = -dirY;
             const tangY = dirX;
 
-            // Gentle radial equilibrium: attract outside orbit shell, softly part inside core
-            const radialDelta = (dist - fieldOrbitRadius) / fieldOrbitRadius;
+            // Per-particle equilibrium shell keeps particles evenly spread instead of clumping
+            const personalOrbit = baseOrbitRadius * (0.72 + 0.56 * p.toneBias);
+            const radialDelta = (dist - personalOrbit) / personalOrbit;
             const radialForce =
-              dist < fieldOrbitRadius
-                ? -Math.min(1.4, (1 - dist / fieldOrbitRadius) * 1.25) // weightless core parting
-                : Math.min(0.65, radialDelta * 0.55);                  // soft magnetic pull
+              dist < personalOrbit
+                ? -Math.min(0.95, (1 - dist / personalOrbit) * 0.92) * pointerStrength
+                : Math.min(1.05, (0.24 + radialDelta * 0.62) * (0.4 + 0.6 * falloff)) * pointerStrength;
 
-            const swirlForce = (0.42 + 0.32 * p.depth) * falloff * pointerStrength;
+            const swirlForce = (0.48 + 0.34 * p.depth) * (0.3 + 0.7 * falloff) * pointerStrength;
+            const depthWeight = 0.6 + p.depth * 0.45;
 
-            ax += (dirX * radialForce * 0.22 + tangX * swirlForce * 0.26) * p.depth;
-            ay += (dirY * radialForce * 0.22 + tangY * swirlForce * 0.26) * p.depth;
+            ax += (dirX * radialForce * 0.25 + tangX * swirlForce * 0.26) * depthWeight;
+            ay += (dirY * radialForce * 0.25 + tangY * swirlForce * 0.26) * depthWeight;
 
-            targetExcitation = Math.max(targetExcitation, falloff * pointerStrength);
+            targetExcitation = Math.max(targetExcitation, Math.min(1, Math.pow(falloff, 0.8) * 1.05 * pointerStrength));
           }
         }
 
@@ -338,13 +366,13 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
 
         p.excitation += (targetExcitation - p.excitation) * 0.1;
 
-        // Smooth velocity damping
-        p.vx = (p.vx + ax) * 0.945;
-        p.vy = (p.vy + ay) * 0.945;
+        // Silky high-inertia damping for graceful curved trajectories
+        p.vx = (p.vx + ax) * 0.952;
+        p.vy = (p.vy + ay) * 0.952;
 
-        // Clamp max speed so motion remains graceful
+        // Gentle speed cap keeping motion unhurried and poised
         const speedSq = p.vx * p.vx + p.vy * p.vy;
-        const maxSpeed = 3.8 * p.depth + 0.8;
+        const maxSpeed = 3.4 * p.depth + 0.85;
         if (speedSq > maxSpeed * maxSpeed) {
           const scale = maxSpeed / Math.sqrt(speedSq);
           p.vx *= scale;

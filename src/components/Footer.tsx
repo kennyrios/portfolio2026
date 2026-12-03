@@ -4,6 +4,7 @@ import { ScrollReveal } from './ScrollReveal';
 import { MagneticElement } from './MagneticElement';
 import { useLenis } from '../context/LenisContext';
 import { KennyLogo } from './KennyLogo';
+import { ReticleButton } from './ReticleButton';
 
 export const Footer: React.FC = () => {
   const { scrollTo } = useLenis();
@@ -70,14 +71,10 @@ export const Footer: React.FC = () => {
 
           {/* Right: Back to Top */}
           <MagneticElement radius={65} strength={0.35}>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="flex items-center gap-2 px-5 py-3 bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer shadow-lg whitespace-nowrap"
-            >
+            <ReticleButton size="sm" onClick={scrollToTop}>
               <span>Back to Top</span>
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
+              <ArrowUp className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+            </ReticleButton>
           </MagneticElement>
         </div>
       </ScrollReveal>

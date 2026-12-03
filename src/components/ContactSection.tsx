@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Copy, Check, Send, Loader2, AlertCircle, Terminal, GitBranch } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
+import { ReticleButton } from './ReticleButton';
 
 export const ContactSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
@@ -104,32 +105,32 @@ export const ContactSection: React.FC = () => {
                 >
                   {email}
                 </a>
-                <div className="flex flex-wrap gap-2.5 mt-4">
-                  <button
-                    type="button"
+                <div className="flex flex-wrap gap-3 mt-4">
+                  <ReticleButton
+                    size="sm"
+                    active={copied}
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#e8b975]/10 hover:bg-[#e8b975]/20 border border-[#e8b975]/20 text-[#f5efe6] text-xs font-medium rounded-lg transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#f0b351]" />
+                        <Check className="w-3.5 h-3.5 text-[#f5cc7a] icon-glow" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-[#b8a998]" />
+                        <Copy className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
                         <span>Copy Email</span>
                       </>
                     )}
-                  </button>
+                  </ReticleButton>
 
-                  <a
+                  <ReticleButton
                     href={`mailto:${email}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#f5efe6] hover:bg-[#f0b351] text-[#0a0705] font-semibold text-xs rounded-lg transition-colors cursor-pointer"
+                    size="sm"
                   >
-                    <Mail className="w-3.5 h-3.5" />
+                    <Mail className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
                     <span>Send Email</span>
-                  </a>
+                  </ReticleButton>
                 </div>
               </div>
 
@@ -163,17 +164,16 @@ export const ContactSection: React.FC = () => {
                     Your inquiry has been delivered directly to <span className="text-[#f0b351] font-medium">kennyrgrafico@gmail.com</span>. Kenny will reply to <span className="text-[#f5efe6] font-medium">{formData.email}</span> within 24 hours.
                   </p>
                   <div className="pt-2">
-                    <button
-                      type="button"
+                    <ReticleButton
+                      size="sm"
                       onClick={() => {
                         setFormSubmitted(false);
                         setSubmitError(null);
                         setFormData({ name: '', email: '', service: 'Full-Stack & Web Engineering', message: '' });
                       }}
-                      className="px-5 py-2.5 bg-[#e8b975]/10 border border-[#e8b975]/20 text-xs font-medium text-[#f5efe6] rounded-xl hover:bg-[#e8b975]/20 cursor-pointer transition-colors"
                     >
                       Send Another Note
-                    </button>
+                    </ReticleButton>
                   </div>
                 </div>
               ) : (
@@ -184,21 +184,20 @@ export const ContactSection: React.FC = () => {
                         <AlertCircle className="w-4 h-4 text-[#f0b351] shrink-0 mt-0.5" />
                         <p className="leading-relaxed text-[#b8a998]">{submitError}</p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <a
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                        <ReticleButton
                           href={directMailtoUrl}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#f0b351] text-[#0a0705] font-semibold text-xs rounded-lg hover:bg-[#f5efe6] transition-colors"
+                          size="xs"
                         >
-                          <Mail className="w-3.5 h-3.5" />
+                          <Mail className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
                           <span>Open in Email App</span>
-                        </a>
-                        <button
-                          type="button"
+                        </ReticleButton>
+                        <ReticleButton
+                          size="xs"
                           onClick={() => setSubmitError(null)}
-                          className="px-3.5 py-2 bg-[#e8b975]/10 hover:bg-[#e8b975]/20 text-[#f5efe6] text-xs rounded-lg transition-colors cursor-pointer"
                         >
                           Dismiss
-                        </button>
+                        </ReticleButton>
                       </div>
                     </div>
                   )}
@@ -273,23 +272,24 @@ export const ContactSection: React.FC = () => {
                     />
                   </div>
 
-                  <button
+                  <ReticleButton
                     type="submit"
+                    size="lg"
+                    fullWidth
                     disabled={isSubmitting}
-                    className="w-full py-3.5 bg-[#f5efe6] hover:bg-[#f0b351] disabled:bg-[#847463] disabled:cursor-not-allowed text-[#0a0705] font-semibold text-xs tracking-wide rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xl active:translate-y-0.5"
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <Loader2 className="w-3.5 h-3.5 text-[#f0b351] animate-spin" />
                         <span>Sending Inquiry...</span>
                       </>
                     ) : (
                       <>
                         <span>Send Message</span>
-                        <Send className="w-3.5 h-3.5" />
+                        <Send className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
                       </>
                     )}
-                  </button>
+                  </ReticleButton>
                 </form>
               )}
             </div>

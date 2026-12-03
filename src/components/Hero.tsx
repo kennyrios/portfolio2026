@@ -5,6 +5,7 @@ import { MagneticElement } from './MagneticElement';
 import { useSectionParallax } from '../hooks/useSectionParallax';
 import { useScrollVelocitySkew } from '../hooks/useScrollVelocitySkew';
 import { LetterRevealHeadline } from './LetterRevealHeadline';
+import { ReticleButton } from './ReticleButton';
 
 interface HeroProps {
   onExploreWorks: () => void;
@@ -85,25 +86,17 @@ export const Hero: React.FC<HeroProps> = ({ onExploreWorks, onContactClick }) =>
             <ScrollReveal variant="fade-up" delay={320} duration={650}>
               <div className="pt-4 flex flex-wrap items-center gap-4">
                 <MagneticElement radius={75} strength={0.35} innerStrength={0.15}>
-                  <button
-                    type="button"
-                    onClick={onExploreWorks}
-                    className="inline-flex items-center gap-2.5 px-7 py-4 bg-[#f5efe6] hover:bg-[#f0b351] text-[#0a0705] font-semibold text-xs tracking-wide rounded-full transition-all shadow-xl cursor-pointer hover:scale-[1.02] whitespace-nowrap"
-                  >
+                  <ReticleButton size="lg" onClick={onExploreWorks}>
                     <span>Explore Selected Works</span>
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
+                    <ArrowDown className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+                  </ReticleButton>
                 </MagneticElement>
 
                 <MagneticElement radius={75} strength={0.35} innerStrength={0.15}>
-                  <button
-                    type="button"
-                    onClick={onContactClick}
-                    className="inline-flex items-center gap-2.5 px-7 py-4 bg-transparent hover:bg-[#e8b975]/10 border border-[#e8b975]/25 hover:border-[#f0b351]/60 text-[#f5efe6] text-xs font-medium tracking-wide rounded-full transition-all cursor-pointer whitespace-nowrap"
-                  >
+                  <ReticleButton size="lg" onClick={onContactClick}>
                     <span>Start a Conversation</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#f0b351]" />
-                  </button>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+                  </ReticleButton>
                 </MagneticElement>
               </div>
             </ScrollReveal>
