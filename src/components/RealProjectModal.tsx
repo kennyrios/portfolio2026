@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { RealProject } from '../types/portfolio';
-import { X, ExternalLink, MapPin, Calendar, User, TrendingUp, CheckCircle, Code2, Globe } from 'lucide-react';
+import { X, ExternalLink, TrendingUp, CheckCircle, Code2, Globe } from 'lucide-react';
 import { useLenis } from '../context/LenisContext';
 import { MagneticElement } from './MagneticElement';
 
@@ -32,8 +32,6 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
 
   if (!project) return null;
 
-  const accentColor = project.accentColor || '#38bdf8';
-
   return (
     <div
       role="dialog"
@@ -43,25 +41,23 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#0f0f14] border border-white/10 rounded-3xl shadow-2xl flex flex-col text-zinc-100"
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#130e0a] border border-[#e8b975]/18 rounded-3xl shadow-2xl flex flex-col text-[#f5efe6]"
         onClick={(e) => e.stopPropagation()}
         data-lenis-prevent
       >
         {/* Sticky Top Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between px-6 sm:px-8 py-4 bg-[#0f0f14]/95 border-b border-white/[0.08] backdrop-blur-md">
-          <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/[0.05] text-zinc-300 border border-white/10">
-              {project.category}
-            </span>
-            <span className="text-zinc-600">/</span>
-            <span className="text-zinc-400 font-medium">{project.client}</span>
+        <div className="sticky top-0 z-20 flex items-center justify-between px-6 sm:px-8 py-4 bg-[#130e0a]/95 border-b border-[#e8b975]/14 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 text-xs text-[#b8a998] truncate">
+            <span className="font-medium text-[#e09132]">{project.category}</span>
+            <span aria-hidden="true" className="text-[#847463]">·</span>
+            <span className="font-medium text-[#f5efe6] truncate">{project.client}</span>
           </div>
 
-          <MagneticElement radius={60} strength={0.4}>
+          <MagneticElement radius={55} strength={0.35}>
             <button
               type="button"
               onClick={onClose}
-              className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-white/[0.08] transition-colors cursor-pointer border border-transparent hover:border-white/10"
+              className="p-2 text-[#b8a998] hover:text-[#f5efe6] rounded-full hover:bg-[#e8b975]/10 transition-colors cursor-pointer border border-transparent hover:border-[#e8b975]/20"
               aria-label="Close dialog"
             >
               <X className="w-5 h-5" />
@@ -72,67 +68,60 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
         {/* Modal Content */}
         <div className="p-6 sm:p-8 lg:p-10 space-y-8">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 mb-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#b8a998] mb-2">
               <span>{project.location}</span>
-              <span className="text-zinc-600">·</span>
-              <span>{project.year}</span>
-              <span className="text-zinc-600">·</span>
-              <span className="text-amber-400 font-medium">{project.role}</span>
+              <span aria-hidden="true" className="text-[#847463]">·</span>
+              <span className="font-mono tabular-nums">{project.year}</span>
+              <span aria-hidden="true" className="text-[#847463]">·</span>
+              <span className="text-[#f0b351] font-medium">{project.role}</span>
             </div>
-            <h2 id="modal-project-title" className="text-3xl sm:text-4xl lg:text-5xl font-display font-medium tracking-tight text-white mb-4">
+            <h2
+              id="modal-project-title"
+              className="text-3xl sm:text-4xl lg:text-5xl font-display font-medium tracking-tight text-[#f5efe6] mb-4 [text-wrap:balance]"
+            >
               {project.title}
             </h2>
-            <p className="text-base sm:text-lg text-zinc-300 font-light leading-relaxed max-w-3xl">
+            <p className="text-base sm:text-lg text-[#b8a998] font-light leading-relaxed max-w-3xl">
               {project.summary}
             </p>
           </div>
 
-          {/* Media Showcase with Browser Chrome */}
-          <div className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#09090b] shadow-2xl">
-            <div className="flex items-center justify-between px-4 py-2.5 bg-[#141418] border-b border-white/[0.08] text-[11px] font-mono text-zinc-400 select-none">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-              </div>
-              <div className="text-zinc-400 font-mono text-xs truncate max-w-sm">
-                https://{project.client.toLowerCase().replace(/[^a-z0-9]/g, '')}.com/showcase
-              </div>
-              <div className="flex items-center gap-1.5 text-zinc-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[10px] uppercase font-mono text-emerald-400">Production</span>
-              </div>
-            </div>
-
-            <div className="relative w-full max-h-[500px] overflow-hidden flex items-center justify-center bg-[#09090b]">
-              <img
-                src={project.imageUrl}
-                alt={project.title}
-                referrerPolicy="no-referrer"
-                loading="lazy"
-                className="w-full h-auto max-h-[500px] object-cover object-top"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f14]/80 via-transparent to-transparent pointer-events-none" />
+          {/* Clean Bordered Media Showcase (No Fake Browser Bar) */}
+          <div className="relative w-full rounded-2xl overflow-hidden border border-[#e8b975]/15 bg-[#0a0705] shadow-2xl">
+            <div className="relative w-full max-h-[500px] overflow-hidden flex items-center justify-center bg-[#0a0705]">
+              {project.imageUrl ? (
+                <img
+                  src={project.imageUrl}
+                  alt={project.title}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain max-h-[500px]"
+                />
+              ) : (
+                <div className="py-20 flex flex-col items-center justify-center text-center px-6">
+                  <Globe className="w-8 h-8 text-[#e09132] mb-2" />
+                  <p className="font-display text-xl text-[#f5efe6]">{project.title}</p>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Impact Metrics Breakdown */}
+          {/* Key Quantitative Metrics */}
           {project.metrics && project.metrics.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400">
-                <TrendingUp className="w-4 h-4 text-emerald-400" />
-                <span>Verified Business & Performance Outcomes</span>
+              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#e09132]">
+                <TrendingUp className="w-3.5 h-3.5 text-[#f0b351] icon-glow" />
+                <span>Measured Impact</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {project.metrics.map((m, idx) => (
                   <div
                     key={idx}
-                    className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08]"
+                    className="p-4 rounded-xl bg-[#1a130e] border border-[#e8b975]/14"
                   >
-                    <p className="text-2xl sm:text-3xl font-display font-semibold text-white tabular-nums">
+                    <p className="text-2xl sm:text-3xl font-display font-semibold text-[#f5efe6] tabular-nums">
                       {m.value}
                     </p>
-                    <p className="text-xs font-mono text-zinc-400 mt-1 uppercase tracking-wider">
+                    <p className="text-xs text-[#b8a998] mt-1">
                       {m.label}
                     </p>
                   </div>
@@ -142,52 +131,45 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
           )}
 
           {/* Deep Description & Architecture */}
-          <div className="space-y-4 pt-4 border-t border-white/[0.08]">
-            <h3 className="text-lg font-display font-medium text-white flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-amber-400" />
-              <span>Project Architecture & Strategic Execution</span>
+          <div className="space-y-4 pt-6 border-t border-[#e8b975]/12">
+            <h3 className="text-xl font-display font-medium text-[#f5efe6] flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-[#f0b351] icon-glow" />
+              <span>Architecture & Execution</span>
             </h3>
-            <p className="text-zinc-300 font-light leading-relaxed whitespace-pre-line text-sm sm:text-base">
+            <p className="text-[#b8a998] font-light leading-relaxed whitespace-pre-line text-sm sm:text-base">
               {project.description}
             </p>
           </div>
 
-          {/* Technologies Used */}
-          <div className="space-y-3 pt-4 border-t border-white/[0.08]">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-2">
-              <Code2 className="w-4 h-4 text-zinc-400" />
-              <span>Core Technologies & Tooling</span>
+          {/* Technologies Used (Clean Unboxed Text) */}
+          <div className="space-y-2.5 pt-6 border-t border-[#e8b975]/12">
+            <h3 className="text-xs font-medium uppercase tracking-wider text-[#847463] flex items-center gap-2">
+              <Code2 className="w-4 h-4 text-[#f0b351] icon-glow" />
+              <span>Core Stack & Tooling</span>
             </h3>
-            <div className="flex flex-wrap gap-2">
-              {project.technologies.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-3 py-1 text-xs font-mono rounded-lg bg-white/[0.04] text-zinc-200 border border-white/10"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+            <p className="text-sm text-[#f5efe6] leading-relaxed">
+              {project.technologies.join(' · ')}
+            </p>
           </div>
 
           {/* Modal Actions */}
-          <div className="pt-6 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs font-mono text-zinc-400">
+          <div className="pt-6 border-t border-[#e8b975]/12 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#b8a998]">
               <span>Client: </span>
-              <strong className="text-white font-medium">{project.client}</strong>
-              <span className="mx-2">·</span>
+              <strong className="text-[#f5efe6] font-medium">{project.client}</strong>
+              <span className="mx-2 text-[#847463]">·</span>
               <span>Year: </span>
-              <strong className="text-white font-medium">{project.year}</strong>
+              <strong className="text-[#f5efe6] font-mono tabular-nums font-medium">{project.year}</strong>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {project.liveUrl && (
-                <MagneticElement radius={60} strength={0.35}>
+                <MagneticElement radius={55} strength={0.3}>
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-mono font-semibold transition-colors shadow-lg cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#f5efe6] hover:bg-[#f0b351] text-[#0a0705] text-xs font-semibold transition-colors shadow-lg cursor-pointer whitespace-nowrap"
                   >
                     <span>Visit Live Website</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -195,14 +177,14 @@ export const RealProjectModal: React.FC<RealProjectModalProps> = ({ project, onC
                 </MagneticElement>
               )}
               {project.figmaUrl && (
-                <MagneticElement radius={60} strength={0.35}>
+                <MagneticElement radius={55} strength={0.3}>
                   <a
                     href={project.figmaUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white text-zinc-300 hover:text-zinc-950 border border-white/10 hover:border-white text-xs font-mono font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <span>View Interactive Figma Prototype</span>
+                    <span>View Figma Prototype</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </MagneticElement>

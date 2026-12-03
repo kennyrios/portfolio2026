@@ -4,8 +4,8 @@ import { REAL_PROJECTS } from '../data/portfolioData';
 import { RealProjectCard } from './RealProjectCard';
 import { ScrollReveal } from './ScrollReveal';
 import { MagneticElement } from './MagneticElement';
-import { LayoutGrid, List, ArrowUpRight } from 'lucide-react';
-import { SectionParallaxWatermark } from './SectionParallaxWatermark';
+import { LayoutGrid, List, ArrowUpRight, FolderGit2, Braces, Globe, Layers, PenTool } from 'lucide-react';
+import { useScrollVelocitySkew } from '../hooks/useScrollVelocitySkew';
 
 interface ProjectsSectionProps {
   onSelectProject: (project: RealProject) => void;
@@ -17,6 +17,25 @@ type ViewMode = 'grid' | 'index';
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProject }) => {
   const [filter, setFilter] = useState<FilterCategory>('All');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+
+  const leftColumnSkewRef = useScrollVelocitySkew<HTMLDivElement>({
+    strength: 0.03,
+    maxSkew: 1.5,
+    shiftStrength: 0.28,
+    damping: 0.1,
+  });
+  const rightColumnSkewRef = useScrollVelocitySkew<HTMLDivElement>({
+    strength: 0.038,
+    maxSkew: 1.85,
+    shiftStrength: 0.42,
+    damping: 0.09,
+  });
+  const indexTableSkewRef = useScrollVelocitySkew<HTMLDivElement>({
+    strength: 0.022,
+    maxSkew: 1.1,
+    shiftStrength: 0.2,
+    damping: 0.12,
+  });
 
   const filteredProjects = REAL_PROJECTS.filter((p) => {
     if (filter === 'All') return true;
@@ -31,47 +50,33 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
   ];
 
   return (
-    <section id="works" className="relative py-36 sm:py-44 px-6 sm:px-10 max-w-7xl mx-auto z-10">
-      {/* Background Dimensional Parallax Watermark */}
-      <SectionParallaxWatermark
-        number="01"
-        title="SELECTED PRODUCTION WORKS"
-        speedY={-0.14}
-        align="right"
-        accent="amber"
-      />
-
-      {/* Section Header with Mathis Biabiany Editorial Precision */}
+    <section id="works" className="relative py-28 sm:py-36 px-6 sm:px-10 max-w-7xl mx-auto z-10">
       <ScrollReveal variant="fade-up" duration={650}>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-20 sm:mb-28 pb-10 border-b border-white/[0.08]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-16 sm:mb-24 pb-10 border-b border-[#e8b975]/15">
           <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shadow-[0_0_10px_rgba(251,191,36,0.6)]" />
-              <p className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-medium">
-                (0{REAL_PROJECTS.length}) Selected Works · Production Portfolio
-              </p>
-            </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-medium tracking-tight text-white">
-              Featured Works & Impact
+            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.18em] uppercase text-[#e09132]">
+              <FolderGit2 className="w-3.5 h-3.5 stroke-[1.5] text-[#f0b351] icon-glow" />
+              <span>Selected Works</span>
+            </p>
+            <h2 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-display font-medium tracking-tight text-[#f5efe6] leading-[1.06] [text-wrap:balance]">
+              Featured Works & <span className="italic text-[#f0b351]">Impact</span>
             </h2>
-            <p className="text-sm sm:text-base font-light text-zinc-400 max-w-xl">
-              High-velocity enterprise platforms, interactive mapping engines, and bespoke digital design systems engineered for scale.
+            <p className="text-sm sm:text-base font-light text-[#b8a998] max-w-xl leading-relaxed">
+              Enterprise platforms, interactive mapping engines, and digital design systems engineered for scale.
             </p>
           </div>
 
-          {/* Controls: View Mode Toggle & Category Filters */}
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-            {/* View Mode Toggle (Visual Showcase vs Index List) */}
-            <div className="inline-flex p-1 rounded-xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-md">
+            {/* View Mode Segmented Control */}
+            <div className="inline-flex p-1 rounded-xl bg-[#15100c]/85 border border-[#e8b975]/15 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono cursor-pointer transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   viewMode === 'grid'
-                    ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-[#f5efe6] text-[#0a0705] font-semibold shadow-sm'
+                    : 'text-[#b8a998] hover:text-[#f5efe6]'
                 }`}
-                title="Broken Staggered Visual Cards"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Staggered</span>
@@ -79,36 +84,44 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
               <button
                 type="button"
                 onClick={() => setViewMode('index')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono cursor-pointer transition-all ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                   viewMode === 'index'
-                    ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-[#f5efe6] text-[#0a0705] font-semibold shadow-sm'
+                    : 'text-[#b8a998] hover:text-[#f5efe6]'
                 }`}
-                title="Index Archive Table"
               >
                 <List className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Index</span>
               </button>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-md">
+            {/* Interactive Category Filter Bar */}
+            <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#15100c]/85 border border-[#e8b975]/15 backdrop-blur-md">
               {categories.map((cat) => {
                 const isActive = filter === cat.label;
+                const CatIcon =
+                  cat.label === 'Web Development'
+                    ? Globe
+                    : cat.label === 'Product & UI/UX'
+                    ? Layers
+                    : cat.label === 'Branding & Packaging'
+                    ? PenTool
+                    : Braces;
                 return (
                   <MagneticElement key={cat.label} radius={45} strength={0.25} innerStrength={0.1}>
                     <button
                       type="button"
                       onClick={() => setFilter(cat.label)}
-                      className={`px-3 py-1.5 text-xs font-mono rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         isActive
-                          ? 'bg-white text-zinc-950 font-semibold shadow-sm'
-                          : 'text-zinc-400 hover:text-white hover:bg-white/[0.04]'
+                          ? 'bg-[#f5efe6] text-[#0a0705] font-semibold shadow-sm'
+                          : 'text-[#b8a998] hover:text-[#f5efe6] hover:bg-[#e8b975]/10'
                       }`}
                     >
+                      <CatIcon className={`w-3 h-3 stroke-[1.6] ${isActive ? '' : 'text-[#f0b351]/90 icon-glow'}`} />
                       <span>{cat.label}</span>
-                      <span className={`ml-1.5 text-[10px] ${isActive ? 'text-zinc-600' : 'text-zinc-500'}`}>
-                        [{cat.count}]
+                      <span className={`font-mono text-[11px] tabular-nums ${isActive ? 'text-[#5c4328]' : 'text-[#847463]'}`}>
+                        {cat.count}
                       </span>
                     </button>
                   </MagneticElement>
@@ -119,11 +132,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
         </div>
       </ScrollReveal>
 
-      {/* VIEW 1: Broken Grid Showcase with Opposing Scroll Parallax Tracks (Mathis Biabiany Style) */}
       {viewMode === 'grid' && (
         <div className="relative">
           {filteredProjects.length === 1 ? (
-            /* Single item showcase (e.g. when filtering single category) */
             <div className="max-w-xl mx-auto">
               <ScrollReveal variant="fade-up" duration={700}>
                 <RealProjectCard
@@ -135,10 +146,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
               </ScrollReveal>
             </div>
           ) : (
-            /* Broken Asymmetrical Grid with Opposing Scroll Parallax Tracks and Generous Breathing Room */
             <div className="flex flex-col md:flex-row items-start justify-between gap-12 md:gap-16 lg:gap-24 xl:gap-28">
-              {/* Column 1 (Left Track): Starts at standard baseline */}
-              <div className="w-full md:w-[48%] lg:w-[46%] max-w-[500px] flex flex-col space-y-20 sm:space-y-28 lg:space-y-36">
+              <div
+                ref={leftColumnSkewRef}
+                className="w-full md:w-[48%] lg:w-[46%] max-w-[500px] flex flex-col space-y-20 sm:space-y-28 lg:space-y-36 will-change-transform"
+              >
                 {filteredProjects
                   .filter((_, idx) => idx % 2 === 0)
                   .map((project, colIdx) => {
@@ -165,8 +177,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
                   })}
               </div>
 
-              {/* Column 2 (Right Track): Staggered broken offset with downward translation */}
-              <div className="w-full md:w-[48%] lg:w-[46%] max-w-[500px] flex flex-col space-y-20 sm:space-y-28 lg:space-y-36 md:pt-28 lg:pt-40 xl:pt-48">
+              <div
+                ref={rightColumnSkewRef}
+                className="w-full md:w-[48%] lg:w-[46%] max-w-[500px] flex flex-col space-y-20 sm:space-y-28 lg:space-y-36 md:pt-28 lg:pt-40 xl:pt-48 will-change-transform"
+              >
                 {filteredProjects
                   .filter((_, idx) => idx % 2 !== 0)
                   .map((project, colIdx) => {
@@ -197,67 +211,58 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
         </div>
       )}
 
-      {/* VIEW 2: Index / Archive Table (Mathis Biabiany Interactive Archive List) */}
       {viewMode === 'index' && (
-        <div className="border border-white/[0.08] bg-[#121216]/80 rounded-3xl overflow-hidden backdrop-blur-md divide-y divide-white/[0.06]">
-          {/* Table Header */}
-          <div className="hidden md:grid grid-cols-12 gap-4 px-8 py-4 bg-white/[0.02] text-[11px] font-mono uppercase tracking-widest text-zinc-500">
-            <div className="col-span-1">#</div>
-            <div className="col-span-4">Project / Client</div>
+        <div
+          ref={indexTableSkewRef}
+          className="border border-[#e8b975]/15 bg-[#15100c]/85 rounded-2xl overflow-hidden backdrop-blur-md divide-y divide-[#e8b975]/10 will-change-transform"
+        >
+          <div className="hidden md:grid grid-cols-12 gap-4 px-8 py-4 bg-[#1c150f]/70 text-xs font-medium uppercase tracking-wider text-[#847463]">
+            <div className="col-span-1">No.</div>
+            <div className="col-span-4">Project & Client</div>
             <div className="col-span-3">Discipline</div>
-            <div className="col-span-2">Year / Place</div>
-            <div className="col-span-2 text-right">Details</div>
+            <div className="col-span-2">Year & Location</div>
+            <div className="col-span-2 text-right">Action</div>
           </div>
 
-          {/* Table Rows */}
           {filteredProjects.map((project, idx) => {
             const number = String(idx + 1).padStart(2, '0');
             return (
               <div
                 key={project.id}
                 onClick={() => onSelectProject(project)}
-                className="group relative grid grid-cols-1 md:grid-cols-12 gap-4 px-6 sm:px-8 py-5 sm:py-6 items-center hover:bg-white/[0.04] transition-colors cursor-pointer"
+                className="group relative grid grid-cols-1 md:grid-cols-12 gap-4 px-6 sm:px-8 py-5 sm:py-6 items-center hover:bg-[#e8b975]/[0.04] transition-colors cursor-pointer"
               >
-                {/* Index & Pulse */}
-                <div className="md:col-span-1 flex items-center gap-2 font-mono text-xs text-zinc-500 group-hover:text-zinc-200">
-                  <span>/{number}</span>
+                <div className="md:col-span-1 font-mono text-xs tabular-nums text-[#847463] group-hover:text-[#f0b351] transition-colors">
+                  {number}
                 </div>
 
-                {/* Title & Client */}
                 <div className="md:col-span-4 space-y-1">
-                  <h4 className="text-lg sm:text-xl font-display font-medium text-white group-hover:text-amber-300 transition-colors">
+                  <h4 className="text-xl font-display font-medium text-[#f5efe6] group-hover:text-[#f0b351] transition-colors">
                     {project.title}
                   </h4>
-                  <p className="text-xs font-mono text-zinc-400">
+                  <p className="text-xs text-[#b8a998]">
                     {project.client}
                   </p>
                 </div>
 
-                {/* Category & Tech */}
-                <div className="md:col-span-3">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: project.accentColor || '#38bdf8' }}
-                    />
+                <div className="md:col-span-3 space-y-1">
+                  <p className="text-xs font-medium text-[#f5efe6]">
                     {project.category}
-                  </span>
-                  <div className="hidden sm:block text-[11px] font-mono text-zinc-500 mt-1 truncate">
+                  </p>
+                  <p className="text-xs text-[#847463] truncate">
                     {project.technologies.slice(0, 3).join(' · ')}
-                  </div>
+                  </p>
                 </div>
 
-                {/* Year & Location */}
-                <div className="md:col-span-2 text-xs font-mono text-zinc-400">
-                  <p>{project.year}</p>
-                  <p className="text-zinc-500">{project.location}</p>
+                <div className="md:col-span-2 text-xs text-[#b8a998]">
+                  <p className="font-mono tabular-nums text-[#f5efe6]">{project.year}</p>
+                  <p className="text-[#847463]">{project.location}</p>
                 </div>
 
-                {/* Action Button */}
-                <div className="md:col-span-2 flex items-center justify-start md:justify-end gap-3">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] group-hover:bg-white text-zinc-300 group-hover:text-zinc-950 font-mono text-xs font-medium border border-white/10 group-hover:border-white transition-all shadow-xs">
-                    <span>Explore</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                <div className="md:col-span-2 flex items-center justify-start md:justify-end">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#e09132] group-hover:text-[#f0b351] transition-colors whitespace-nowrap">
+                    <span>Case Study</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </span>
                 </div>
               </div>

@@ -29,39 +29,34 @@ interface RGB {
   b: number;
 }
 
-// Depth Zones Color Palette
+// Warm Ochre & Obsidian Atelier palette progression across scroll depth
 const DEPTH_PALETTES: { threshold: number; primary: RGB; secondary: RGB; accent: RGB }[] = [
-  // Epipelagic / Surface (Hero & Monogram) -> Electric Cyan & Seafoam Aqua
   {
     threshold: 0.0,
-    primary: { r: 6, g: 182, b: 212 },    // Cyan 500
-    secondary: { r: 56, g: 189, b: 248 }, // Light Sky
-    accent: { r: 34, g: 211, b: 238 },    // Cyan 400
+    primary: { r: 224, g: 145, b: 50 },  // Raw Ochre
+    secondary: { r: 184, g: 94, b: 34 }, // Burnt Copper
+    accent: { r: 245, g: 204, b: 122 },  // Candlelight Gold
   },
-  // Mesopelagic / Twilight (Works) -> Emerald, Mint & Phosphor Teal
   {
-    threshold: 0.28,
-    primary: { r: 16, g: 185, b: 129 },   // Emerald 500
-    secondary: { r: 52, g: 211, b: 153 }, // Emerald 400
-    accent: { r: 45, g: 212, b: 191 },    // Teal 400
+    threshold: 0.3,
+    primary: { r: 212, g: 114, b: 42 },  // Terracotta Ember
+    secondary: { r: 156, g: 65, b: 22 }, // Burnt Sienna
+    accent: { r: 240, g: 179, b: 81 },   // Warm Amber Gold
   },
-  // Bathypelagic / Midnight (About & Capabilities) -> Amber Gold & Deep Indigo
   {
-    threshold: 0.62,
-    primary: { r: 245, g: 158, b: 11 },   // Amber 500
-    secondary: { r: 129, g: 140, b: 248 },// Indigo 400
-    accent: { r: 251, g: 191, b: 36 },    // Amber 400
+    threshold: 0.65,
+    primary: { r: 232, g: 162, b: 72 },  // Gilded Amber
+    secondary: { r: 146, g: 76, b: 32 }, // Smoked Bronze
+    accent: { r: 245, g: 224, b: 176 },  // Pale Champagne Ivory
   },
-  // Hadal Abyss (Contact Abyss & Footer) -> Royal Violet & Phosphor Glow
   {
-    threshold: 0.85,
-    primary: { r: 168, g: 85, b: 247 },   // Purple 500
-    secondary: { r: 99, g: 102, b: 241 }, // Indigo 500
-    accent: { r: 52, g: 211, b: 153 },    // Mint accent
+    threshold: 0.88,
+    primary: { r: 196, g: 92, b: 36 },   // Deep Terracotta
+    secondary: { r: 224, g: 145, b: 50 },// Raw Ochre
+    accent: { r: 245, g: 204, b: 122 },  // Candlelight Gold
   },
 ];
 
-// Helper to interpolate between two colors
 const lerpColor = (c1: RGB, c2: RGB, factor: number): RGB => {
   const f = Math.max(0, Math.min(1, factor));
   return {
@@ -71,7 +66,6 @@ const lerpColor = (c1: RGB, c2: RGB, factor: number): RGB => {
   };
 };
 
-// Compute dynamic ocean depth color based on page scroll progress (0..1)
 const getDepthColors = (progress: number) => {
   const p = Math.max(0, Math.min(1, progress));
   let zoneIdx = 0;
@@ -102,35 +96,28 @@ const getDepthColors = (progress: number) => {
   };
 };
 
-interface Phytoplankton {
+interface AntigravityParticle {
   x: number;
   y: number;
-  baseX: number;
-  baseY: number;
-  radius: number;
-  haloRadius: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  depth: number;       // 0.25 (far) to 1.0 (near)
+  baseLength: number;  // directional capsule length
+  thickness: number;   // stroke width
   alphaBase: number;
-  pulseSpeed: number;
-  pulsePhase: number;
-  driftXSpeed: number;
-  driftYSpeed: number;
-  glowIntensity: number; // flares up on scroll or mouse disturbance
-  type: 'plankton' | 'snow' | 'spore';
+  phase: number;
+  toneBias: number;    // 0..1 blend between primary/accent/ivory
+  excitation: number;  // 0..1 energy boost near pointer or fast scroll
 }
 
-interface CombJelly {
-  x: number;
-  y: number;
-  baseX: number;
-  size: number;
-  pulseSpeed: number;
-  pulsePhase: number;
-  buoyancySpeed: number;
-  wobbleSpeed: number;
-  tentacles: { xOffset: number; yOffset: number; length: number; phase: number }[];
-  depthTier: number; // parallax factor
-}
-
+/**
+ * Antigravity-inspired weightless light particle field:
+ * - Directional luminous micro-capsules & suspended sparks aligned along velocity/flow
+ * - Smooth organic curl-noise zero-gravity drift across 3 depth planes
+ * - Magnetic pointer equilibrium ring (gentle tangential swirl + soft inner repulsion, zero click ripples)
+ * - Scroll-synchronized depth parallax & soft velocity stretching
+ */
 export const BioluminescenceScrollCanvas: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -161,7 +148,7 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
 
     resize();
 
-    // Scroll state tracking
+    // Scroll state
     let currentScrollY = window.scrollY || 0;
     let targetScrollY = currentScrollY;
     let lastScrollY = currentScrollY;
@@ -170,75 +157,37 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
     let scrollProgress = 0;
     let targetScrollProgress = 0;
 
-    // Mouse tracking for bio-excitation
-    let mouseX = width / 2;
-    let mouseY = height / 2;
+    // Pointer magnetic field state (hover/move only — zero click ripples)
+    let mouseX = width * 0.5;
+    let mouseY = height * 0.5;
     let targetMouseX = mouseX;
     let targetMouseY = mouseY;
-    let hasMouseInteracted = false;
-    let mouseSpeed = 0;
-    let prevMouseX = mouseX;
-    let prevMouseY = mouseY;
+    let pointerActive = false;
+    let pointerStrength = 0;
 
-    // 1. Initialize Dinoflagellates and Marine Snow
-    const PLANKTON_COUNT = Math.min(140, Math.floor((width * height) / 8000));
-    const planktonList: Phytoplankton[] = [];
+    // Initialize crisp Antigravity micro-capsule particle field
+    const PARTICLE_COUNT = Math.min(240, Math.max(95, Math.floor((width * height) / 6200)));
+    const particles: AntigravityParticle[] = [];
 
-    for (let i = 0; i < PLANKTON_COUNT; i++) {
-      const isSnow = i % 4 === 0;
-      const isSpore = i % 7 === 0;
-      const x = Math.random() * width;
-      const y = Math.random() * height;
-
-      planktonList.push({
-        x,
-        y,
-        baseX: x,
-        baseY: y,
-        radius: isSnow ? 1.2 + Math.random() * 1.6 : isSpore ? 2.0 + Math.random() * 2.2 : 0.9 + Math.random() * 1.5,
-        haloRadius: isSpore ? 28 + Math.random() * 24 : 14 + Math.random() * 16,
-        alphaBase: isSnow ? 0.25 + Math.random() * 0.35 : 0.35 + Math.random() * 0.45,
-        pulseSpeed: 1.2 + Math.random() * 2.4,
-        pulsePhase: Math.random() * Math.PI * 2,
-        driftXSpeed: (Math.random() - 0.5) * 0.28,
-        driftYSpeed: isSnow ? 0.35 + Math.random() * 0.4 : (Math.random() - 0.5) * 0.2,
-        glowIntensity: 0,
-        type: isSnow ? 'snow' : isSpore ? 'spore' : 'plankton',
-      });
-    }
-
-    // 2. Initialize Bioluminescent Comb Jellies / Siphonophore Organisms
-    const JELLY_COUNT = width < 768 ? 4 : 7;
-    const jellies: CombJelly[] = [];
-
-    for (let i = 0; i < JELLY_COUNT; i++) {
-      const size = 18 + Math.random() * 22;
-      const tentacleCount = 3 + Math.floor(Math.random() * 3);
-      const tentacles = [];
-      for (let t = 0; t < tentacleCount; t++) {
-        tentacles.push({
-          xOffset: ((t - (tentacleCount - 1) / 2) * (size * 0.5)),
-          yOffset: size * 0.8,
-          length: size * (1.6 + Math.random() * 1.4),
-          phase: Math.random() * Math.PI * 2,
-        });
-      }
-
-      jellies.push({
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const depth = 0.25 + Math.pow(Math.random(), 1.35) * 0.75;
+      const isHighlight = i % 5 === 0;
+      particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        baseX: Math.random() * width,
-        size,
-        pulseSpeed: 1.0 + Math.random() * 1.2,
-        pulsePhase: Math.random() * Math.PI * 2,
-        buoyancySpeed: 0.18 + Math.random() * 0.24,
-        wobbleSpeed: 0.6 + Math.random() * 0.8,
-        tentacles,
-        depthTier: 0.4 + Math.random() * 0.6,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        angle: Math.random() * Math.PI * 2,
+        depth,
+        baseLength: (isHighlight ? 4.5 : 2.2) + depth * 6.5,
+        thickness: 0.75 + depth * 1.15,
+        alphaBase: 0.16 + depth * 0.42 + (isHighlight ? 0.14 : 0),
+        phase: Math.random() * Math.PI * 2,
+        toneBias: Math.random(),
+        excitation: 0,
       });
     }
 
-    // Event handlers
     const onScroll = () => {
       targetScrollY = window.scrollY;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -248,20 +197,30 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
     const onMouseMove = (e: MouseEvent) => {
       targetMouseX = e.clientX;
       targetMouseY = e.clientY;
-      hasMouseInteracted = true;
+      pointerActive = true;
+    };
+
+    const onMouseLeave = () => {
+      pointerActive = false;
     };
 
     const onTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         targetMouseX = e.touches[0].clientX;
         targetMouseY = e.touches[0].clientY;
-        hasMouseInteracted = true;
+        pointerActive = true;
       }
+    };
+
+    const onTouchEnd = () => {
+      pointerActive = false;
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mouseleave', onMouseLeave, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
 
     onScroll();
@@ -270,7 +229,6 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
     let time = 0;
     let lastTime = performance.now();
 
-    // Main animation loop
     const animate = (now: number) => {
       if (document.hidden) {
         rafId = requestAnimationFrame(animate);
@@ -282,239 +240,183 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
       const dt = deltaMs / 1000;
       time += dt;
 
-      // Smooth scroll lerping
+      // Smooth scroll interpolation
       currentScrollY += (targetScrollY - currentScrollY) * 0.14;
-      scrollProgress += (targetScrollProgress - scrollProgress) * 0.12;
+      scrollProgress += (targetScrollProgress - scrollProgress) * 0.1;
 
-      scrollVelocity = (currentScrollY - lastScrollY);
-      smoothedVelocity += (scrollVelocity - smoothedVelocity) * 0.15;
+      scrollVelocity = currentScrollY - lastScrollY;
+      smoothedVelocity += (scrollVelocity - smoothedVelocity) * 0.14;
       lastScrollY = currentScrollY;
 
-      // Mouse smoothing
-      mouseX += (targetMouseX - mouseX) * 0.12;
-      mouseY += (targetMouseY - mouseY) * 0.12;
-      const dxM = mouseX - prevMouseX;
-      const dyM = mouseY - prevMouseY;
-      mouseSpeed = Math.sqrt(dxM * dxM + dyM * dyM);
-      prevMouseX = mouseX;
-      prevMouseY = mouseY;
+      // Smooth pointer tracking and fade-in/out of magnetic field
+      mouseX += (targetMouseX - mouseX) * 0.1;
+      mouseY += (targetMouseY - mouseY) * 0.1;
+      pointerStrength += ((pointerActive ? 1 : 0) - pointerStrength) * 0.06;
 
-      // Calculate current depth colors
       const { primary, secondary, accent } = getDepthColors(scrollProgress);
 
-      // Clear frame
       ctx.clearRect(0, 0, width, height);
 
-      // 1. AMBIENT BIOLUMINESCENT FILAMENT RAYS (Subtle underwater light curtains)
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      const rayCount = 3;
-      for (let r = 0; r < rayCount; r++) {
-        const rayOffset = (r / rayCount) * width;
-        const waveX = fastSin(time * 0.4 + r * 2.1) * (width * 0.08);
-        const rayX = (rayOffset + waveX + width) % width;
-        const rayWidth = width * 0.28;
-
-        const rayGrad = ctx.createLinearGradient(rayX - rayWidth * 0.5, 0, rayX + rayWidth * 0.5, height);
-        const rayAlpha = (0.018 + fastSin(time * 0.6 + r) * 0.008) * (1 + Math.min(Math.abs(smoothedVelocity) * 0.02, 0.6));
-        
-        rayGrad.addColorStop(0, `rgba(${primary.r}, ${primary.g}, ${primary.b}, ${rayAlpha.toFixed(4)})`);
-        rayGrad.addColorStop(0.5, `rgba(${secondary.r}, ${secondary.g}, ${secondary.b}, ${(rayAlpha * 0.6).toFixed(4)})`);
-        rayGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        ctx.fillStyle = rayGrad;
-        ctx.beginPath();
-        ctx.moveTo(rayX - rayWidth * 0.5, 0);
-        ctx.lineTo(rayX + rayWidth * 0.5, 0);
-        ctx.lineTo(rayX + rayWidth * 0.8, height);
-        ctx.lineTo(rayX - rayWidth * 0.2, height);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // 2. BIOLUMINESCENT COMB JELLIES / SIPHONOPHORES
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-
-      for (let j = 0; j < jellies.length; j++) {
-        const jelly = jellies[j];
-        // Bell rhythmic contraction pulse
-        const pulseCycle = fastSin(time * jelly.pulseSpeed + jelly.pulsePhase);
-        const pulseFactor = 0.85 + 0.35 * Math.max(0, pulseCycle);
-
-        // Hydrodynamic buoyancy + scroll draft reaction
-        // When scrolling down (positive velocity), organisms drift upwards
-        const scrollDraft = -smoothedVelocity * 0.35 * jelly.depthTier;
-        jelly.y -= (jelly.buoyancySpeed + scrollDraft);
-        jelly.x = jelly.baseX + fastSin(time * jelly.wobbleSpeed + jelly.pulsePhase) * 24;
-
-        // Wrap around viewport edges smoothly
-        if (jelly.y < -jelly.size * 3) {
-          jelly.y = height + jelly.size * 2;
-          jelly.baseX = Math.random() * width;
-        } else if (jelly.y > height + jelly.size * 3) {
-          jelly.y = -jelly.size * 2;
-          jelly.baseX = Math.random() * width;
-        }
-
-        const jx = jelly.x;
-        const jy = jelly.y;
-        const jSize = jelly.size * pulseFactor;
-
-        // Glowing translucent bell
-        const bellGrad = ctx.createRadialGradient(jx, jy, 0, jx, jy, jSize * 1.4);
-        bellGrad.addColorStop(0, `rgba(${accent.r}, ${accent.g}, ${accent.b}, 0.55)`);
-        bellGrad.addColorStop(0.4, `rgba(${primary.r}, ${primary.g}, ${primary.b}, 0.22)`);
-        bellGrad.addColorStop(0.85, `rgba(${secondary.r}, ${secondary.g}, ${secondary.b}, 0.06)`);
-        bellGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        ctx.fillStyle = bellGrad;
-        ctx.beginPath();
-        // Umbrella arch
-        ctx.ellipse(jx, jy, jSize, jSize * 0.7, 0, Math.PI, 0, false);
-        ctx.fill();
-
-        // Nucleus light organ (inner bioluminescent node)
-        ctx.beginPath();
-        ctx.arc(jx, jy - jSize * 0.15, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.7 + pulseCycle * 0.25})`;
-        ctx.fill();
-
-        // Trailing luminous tentacles with inertia lag
-        for (let t = 0; t < jelly.tentacles.length; t++) {
-          const ten = jelly.tentacles[t];
-          const txStart = jx + ten.xOffset;
-          const tyStart = jy + ten.yOffset * 0.3;
-          const waveLag = fastSin(time * 2.2 + ten.phase) * 6;
-          const velocityLag = smoothedVelocity * 0.8;
-
-          ctx.beginPath();
-          ctx.moveTo(txStart, tyStart);
-          ctx.quadraticCurveTo(
-            txStart + waveLag,
-            tyStart + ten.length * 0.5 + velocityLag,
-            txStart + waveLag * 1.5,
-            tyStart + ten.length + velocityLag * 1.4
-          );
-          ctx.strokeStyle = `rgba(${secondary.r}, ${secondary.g}, ${secondary.b}, 0.18)`;
-          ctx.lineWidth = 0.8;
-          ctx.stroke();
-
-          // Luminescent tip spore
-          ctx.beginPath();
-          ctx.arc(txStart + waveLag * 1.5, tyStart + ten.length + velocityLag * 1.4, 1.2, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${accent.r}, ${accent.g}, ${accent.b}, 0.45)`;
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-
-      // 3. DINOFLAGELLATES & MARINE SNOW PARTICLES
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-
-      const velocityMag = Math.abs(smoothedVelocity);
-
-      for (let i = 0; i < planktonList.length; i++) {
-        const p = planktonList[i];
-
-        // Wave oscillations
-        const pulse = fastSin(time * p.pulseSpeed + p.pulsePhase);
-        const currentAlpha = Math.max(0.08, p.alphaBase + pulse * 0.28);
-
-        // Drift motion
-        p.x += p.driftXSpeed + fastSin(time * 0.5 + p.pulsePhase) * 0.15;
-        p.y += p.driftYSpeed - smoothedVelocity * 0.22; // scroll draft response
-
-        // Screen wrapping
-        if (p.x < -20) p.x = width + 20;
-        if (p.x > width + 20) p.x = -20;
-        if (p.y < -20) p.y = height + 20;
-        if (p.y > height + 20) p.y = -20;
-
-        // Mechanical Bioluminescence Excitation
-        // (a) Mouse disturbance proximity
-        if (hasMouseInteracted) {
-          const dx = p.x - mouseX;
-          const dy = p.y - mouseY;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < 14400) { // 120px radius
-            const dist = Math.sqrt(distSq);
-            const factor = 1 - dist / 120;
-            const boost = factor * Math.min(2.5, 0.8 + mouseSpeed * 0.12);
-            p.glowIntensity = Math.min(1.0, p.glowIntensity + boost * 0.25);
-          }
-        }
-
-        // (b) Scroll velocity excitation (water shearing causes plankton to flash!)
-        if (velocityMag > 4) {
-          p.glowIntensity = Math.min(1.0, p.glowIntensity + Math.min(0.4, velocityMag * 0.015));
-        }
-
-        // Natural exponential decay of excited luminescence
-        p.glowIntensity *= 0.94;
-
-        // Total brightness
-        const totalBrightness = Math.min(1.0, currentAlpha + p.glowIntensity * 0.75);
-
-        // Velocity stretch effect during fast scroll
-        const stretchY = Math.max(1.0, Math.min(4.5, 1.0 + velocityMag * 0.12));
-
-        // Draw soft outer halo
-        const haloR = p.haloRadius * (1.0 + p.glowIntensity * 0.8);
-        const haloGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
-        const haloColor = p.glowIntensity > 0.3 ? accent : primary;
-
-        haloGrad.addColorStop(
-          0,
-          `rgba(${haloColor.r}, ${haloColor.g}, ${haloColor.b}, ${(totalBrightness * 0.42).toFixed(3)})`
-        );
-        haloGrad.addColorStop(
-          0.4,
-          `rgba(${secondary.r}, ${secondary.g}, ${secondary.b}, ${(totalBrightness * 0.16).toFixed(3)})`
-        );
-        haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        ctx.fillStyle = haloGrad;
-        ctx.beginPath();
-        if (stretchY > 1.2) {
-          ctx.ellipse(p.x, p.y, p.radius * 2.5, p.radius * 2.5 * stretchY, 0, 0, Math.PI * 2);
-        } else {
-          ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
-        }
-        ctx.fill();
-
-        // Draw sharp high-density bright nucleus
-        ctx.beginPath();
-        if (stretchY > 1.2) {
-          ctx.ellipse(p.x, p.y, p.radius, p.radius * stretchY, 0, 0, Math.PI * 2);
-        } else {
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        }
-        const coreAlpha = Math.min(1.0, totalBrightness * 1.2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${coreAlpha.toFixed(3)})`;
-        ctx.fill();
-      }
-
-      ctx.restore();
-
-      // 4. MOUSE BIO-EXCITATION RIPPLE HALO
-      if (hasMouseInteracted) {
+      // Subtle atmospheric pointer halo (pure soft ambient light, zero ripples)
+      if (pointerStrength > 0.02) {
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        const mouseGlowGrad = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 95);
-        const mouseAlpha = Math.min(0.12, 0.03 + mouseSpeed * 0.004);
-        mouseGlowGrad.addColorStop(0, `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${mouseAlpha.toFixed(3)})`);
-        mouseGlowGrad.addColorStop(0.5, `rgba(${primary.r}, ${primary.g}, ${primary.b}, ${(mouseAlpha * 0.4).toFixed(3)})`);
-        mouseGlowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-        ctx.fillStyle = mouseGlowGrad;
+        const haloR = 230;
+        const halo = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, haloR);
+        halo.addColorStop(0, `rgba(${accent.r}, ${accent.g}, ${accent.b}, ${(0.075 * pointerStrength).toFixed(4)})`);
+        halo.addColorStop(0.48, `rgba(${primary.r}, ${primary.g}, ${primary.b}, ${(0.028 * pointerStrength).toFixed(4)})`);
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(mouseX, mouseY, 95, 0, Math.PI * 2);
+        ctx.arc(mouseX, mouseY, haloR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
+
+      // Antigravity luminous micro-capsules & suspended sparks
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+
+      const velocityMag = Math.abs(smoothedVelocity);
+      const scrollStream = Math.min(1, velocityMag / 18);
+      const fieldOuterRadius = Math.min(280, Math.max(200, width * 0.19));
+      const fieldOrbitRadius = fieldOuterRadius * 0.48;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        // 1. Multi-harmonic organic curl flow (weightless zero-gravity drift)
+        const nx = p.x * 0.0028;
+        const ny = p.y * 0.0028;
+        const flowAngle =
+          fastSin(nx * 2.1 + time * 0.24 + p.phase * 0.25) * Math.PI +
+          fastCos(ny * 2.3 - time * 0.19 + p.depth * 1.4) * Math.PI * 0.85;
+
+        const baseSpeed = (0.28 + p.depth * 0.38);
+        let ax = fastCos(flowAngle) * baseSpeed * 0.065;
+        let ay = fastSin(flowAngle) * baseSpeed * 0.065 - 0.012 * p.depth; // subtle buoyant lift
+
+        // 2. Antigravity magnetic orbital field around cursor (no click waves)
+        let targetExcitation = 0;
+        if (pointerStrength > 0.02) {
+          const dx = mouseX - p.x;
+          const dy = mouseY - p.y;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq < fieldOuterRadius * fieldOuterRadius && distSq > 1) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / fieldOuterRadius;
+            const invDist = 1 / dist;
+            const dirX = dx * invDist;
+            const dirY = dy * invDist;
+
+            // Tangential swirl vector (orbital rotation around pointer)
+            const tangX = -dirY;
+            const tangY = dirX;
+
+            // Gentle radial equilibrium: attract outside orbit shell, softly part inside core
+            const radialDelta = (dist - fieldOrbitRadius) / fieldOrbitRadius;
+            const radialForce =
+              dist < fieldOrbitRadius
+                ? -Math.min(1.4, (1 - dist / fieldOrbitRadius) * 1.25) // weightless core parting
+                : Math.min(0.65, radialDelta * 0.55);                  // soft magnetic pull
+
+            const swirlForce = (0.42 + 0.32 * p.depth) * falloff * pointerStrength;
+
+            ax += (dirX * radialForce * 0.22 + tangX * swirlForce * 0.26) * p.depth;
+            ay += (dirY * radialForce * 0.22 + tangY * swirlForce * 0.26) * p.depth;
+
+            targetExcitation = Math.max(targetExcitation, falloff * pointerStrength);
+          }
+        }
+
+        // 3. Scroll momentum integration (parallax vertical current)
+        if (velocityMag > 0.5) {
+          targetExcitation = Math.max(targetExcitation, Math.min(0.75, scrollStream * 0.85));
+        }
+
+        p.excitation += (targetExcitation - p.excitation) * 0.1;
+
+        // Smooth velocity damping
+        p.vx = (p.vx + ax) * 0.945;
+        p.vy = (p.vy + ay) * 0.945;
+
+        // Clamp max speed so motion remains graceful
+        const speedSq = p.vx * p.vx + p.vy * p.vy;
+        const maxSpeed = 3.8 * p.depth + 0.8;
+        if (speedSq > maxSpeed * maxSpeed) {
+          const scale = maxSpeed / Math.sqrt(speedSq);
+          p.vx *= scale;
+          p.vy *= scale;
+        }
+
+        // Apply position + depth-scaled scroll parallax shift
+        p.x += p.vx;
+        p.y += p.vy - smoothedVelocity * (0.14 + p.depth * 0.26);
+
+        // Seamless viewport wrapping
+        const pad = 28;
+        if (p.x < -pad) p.x = width + pad;
+        if (p.x > width + pad) p.x = -pad;
+        if (p.y < -pad) p.y = height + pad;
+        if (p.y > height + pad) p.y = -pad;
+
+        // Smoothly orient particle capsule along total motion vector (including scroll drift)
+        const motionVx = p.vx;
+        const motionVy = p.vy - smoothedVelocity * (0.08 + p.depth * 0.12);
+        const motionSpeed = Math.sqrt(motionVx * motionVx + motionVy * motionVy);
+        if (motionSpeed > 0.03) {
+          const targetAngle = Math.atan2(motionVy, motionVx);
+          // Shortest angular interpolation
+          let diff = targetAngle - p.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          p.angle += diff * 0.18;
+        }
+
+        // Shimmering breath + excitation luminance
+        const breath = 0.78 + 0.22 * fastSin(time * (1.2 + p.depth * 0.9) + p.phase);
+        const alpha = Math.min(0.95, p.alphaBase * breath + p.excitation * 0.45);
+
+        // Capsule length stretches gracefully with speed and excitation
+        const len = p.baseLength * (0.65 + p.excitation * 0.85) + Math.min(18, motionSpeed * 3.6);
+        const halfLen = len * 0.5;
+        const cosA = Math.cos(p.angle);
+        const sinA = Math.sin(p.angle);
+
+        const x1 = p.x - cosA * halfLen;
+        const y1 = p.y - sinA * halfLen;
+        const x2 = p.x + cosA * halfLen;
+        const y2 = p.y + sinA * halfLen;
+
+        // Color selection across Warm Ochre, Candlelight Gold, Burnt Copper & Warm Ivory
+        const tone = p.toneBias < 0.45 ? accent : p.toneBias < 0.82 ? primary : secondary;
+        const mixIvory = Math.min(1, p.excitation * 0.65 + (p.toneBias > 0.86 ? 0.35 : 0));
+        const r = Math.round(tone.r + (245 - tone.r) * mixIvory);
+        const g = Math.round(tone.g + (239 - tone.g) * mixIvory);
+        const b = Math.round(tone.b + (230 - tone.b) * mixIvory);
+
+        // Soft ambient glow sheath for near or excited strokes
+        if (p.depth > 0.55 || p.excitation > 0.2) {
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.26).toFixed(3)})`;
+          ctx.lineWidth = p.thickness * 3.2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+
+        // Crisp luminous Antigravity capsule core
+        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = p.thickness;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
 
       rafId = requestAnimationFrame(animate);
     };
@@ -524,7 +426,9 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(rafId);
     };
@@ -533,7 +437,7 @@ export const BioluminescenceScrollCanvas: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-[1] select-none"
+      className="fixed inset-0 pointer-events-none z-[3] select-none"
       style={{
         mixBlendMode: 'screen',
       }}

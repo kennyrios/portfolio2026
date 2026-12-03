@@ -3,16 +3,16 @@ import React, { useEffect, useState, useRef } from 'react';
 interface LetterRevealHeadlineProps {
   text?: string;
   className?: string;
-  staggerMs?: number; // ms between each character
-  durationMs?: number; // duration of individual character reveal
-  initialDelayMs?: number; // initial delay before sequence starts
+  staggerMs?: number;
+  durationMs?: number;
+  initialDelayMs?: number;
 }
 
 export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
-  text = 'Crafting conversion-driven web systems & tactile digital experiences.',
+  text = 'Crafting scalable web applications & high-performance digital systems.',
   className = '',
-  staggerMs = 32,
-  durationMs = 950,
+  staggerMs = 28,
+  durationMs = 900,
   initialDelayMs = 120,
 }) => {
   const [hasStarted, setHasStarted] = useState(false);
@@ -20,7 +20,6 @@ export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
   const isVisibleRef = useRef(false);
 
   useEffect(() => {
-    // Respect reduced motion preference
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       setHasStarted(true);
@@ -29,17 +28,16 @@ export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
 
     let debounceTimer: any = null;
 
-    // Use IntersectionObserver as primary driver with threshold margin
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
             if (!isVisibleRef.current) {
               isVisibleRef.current = true;
               clearTimeout(debounceTimer);
               debounceTimer = setTimeout(() => {
                 setHasStarted(true);
-              }, 80);
+              }, 60);
             }
           } else if (!entry.isIntersecting || entry.intersectionRatio < 0.05) {
             if (isVisibleRef.current) {
@@ -51,8 +49,8 @@ export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
         });
       },
       {
-        threshold: [0, 0.2, 0.5],
-        rootMargin: '-30px 0px -30px 0px',
+        threshold: [0, 0.15, 0.5],
+        rootMargin: '-20px 0px -20px 0px',
       }
     );
 
@@ -66,14 +64,13 @@ export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
     };
   }, []);
 
-  // Split text into words, then words into characters with running global index from left to right
   const words = text.split(' ');
   let globalCharIndex = 0;
 
   return (
     <h1
       ref={containerRef}
-      className={`font-display font-medium tracking-tight text-white leading-[1.04] text-balance ${className}`}
+      className={`font-display font-medium tracking-tight text-[#f5efe6] leading-[1.02] text-balance ${className}`}
       aria-label={text}
     >
       <span className="sr-only">{text}</span>
@@ -82,15 +79,17 @@ export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
         {words.map((word, wordIdx) => {
           const chars = word.split('');
           const isAmpersand = word === '&';
+          const isItalicAccent = word === 'scalable' || word === 'digital';
 
           return (
             <span
               key={`word-${wordIdx}`}
-              className="inline-block whitespace-nowrap align-top mr-[0.24em] last:mr-0"
+              className={`inline-block whitespace-nowrap align-top mr-[0.22em] last:mr-0 ${
+                isItalicAccent ? 'italic font-normal' : ''
+              }`}
             >
               {chars.map((char, charIdx) => {
                 const currentIndex = globalCharIndex++;
-                // Progressive delay from left to right across the sentence
                 const delay = hasStarted ? initialDelayMs + currentIndex * staggerMs : 0;
 
                 return (
@@ -101,21 +100,22 @@ export const LetterRevealHeadline: React.FC<LetterRevealHeadlineProps> = ({
                     <span
                       className={`inline-block will-change-transform select-none ${
                         isAmpersand
-                          ? 'text-amber-400 font-light hover:text-amber-300'
-                          : 'text-white hover:text-amber-200'
+                          ? 'text-[#e09132] italic font-normal'
+                          : isItalicAccent
+                          ? 'text-[#f0b351]'
+                          : 'text-[#f5efe6]'
                       }`}
                       style={{
                         transitionProperty: 'transform, opacity, filter',
-                        transitionDuration: hasStarted ? `${durationMs}ms` : '240ms',
+                        transitionDuration: hasStarted ? `${durationMs}ms` : '220ms',
                         transitionTimingFunction: 'cubic-bezier(0.19, 1, 0.22, 1)',
                         transitionDelay: `${delay}ms`,
                         transformOrigin: 'bottom left',
-                        // Slower, artisanal crafty reveal: left-to-right drift, gentle baseline rise & micro-rotation
                         transform: hasStarted
                           ? 'translate3d(0, 0, 0) rotate(0deg) scale(1)'
-                          : 'translate3d(-24px, 8px, 0) rotate(-2.5deg) scale(0.95)',
+                          : 'translate3d(-18px, 10px, 0) rotate(-2deg) scale(0.96)',
                         opacity: hasStarted ? 1 : 0,
-                        filter: hasStarted ? 'blur(0px)' : 'blur(6px)',
+                        filter: hasStarted ? 'blur(0px)' : 'blur(5px)',
                       }}
                     >
                       {char}

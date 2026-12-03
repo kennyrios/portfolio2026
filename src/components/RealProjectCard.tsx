@@ -1,6 +1,6 @@
 import React, { useState, useRef, MouseEvent } from 'react';
 import { RealProject } from '../types/portfolio';
-import { ArrowUpRight, ExternalLink, Globe, Sparkles } from 'lucide-react';
+import { ExternalLink, Globe, ArrowUpRight, Code2, Layers, PenTool, Terminal } from 'lucide-react';
 import { MagneticElement } from './MagneticElement';
 import { useCardParallax } from '../hooks/useCardParallax';
 
@@ -27,7 +27,6 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const spotlightRef = useRef<HTMLDivElement>(null);
 
-  // Parallax hook driving smooth vertical scroll float & inner media pan
   const effectiveSpeed = columnSpeed ?? (columnIndex === 0 ? 0.08 : -0.07);
   const { containerRef, imageRef } = useCardParallax({
     speed: effectiveSpeed,
@@ -48,18 +47,16 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    // Subtle 3D tilt (-3deg to +3deg)
-    const rotateX = ((y - centerY) / centerY) * -2.8;
-    const rotateY = ((x - centerX) / centerX) * 2.8;
+    const rotateX = ((y - centerY) / centerY) * -2.6;
+    const rotateY = ((x - centerX) / centerX) * 2.6;
 
-    // Glare coordinates as percentage
     const glareX = (x / rect.width) * 100;
     const glareY = (y / rect.height) * 100;
 
     card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg)`;
 
     if (spotlightRef.current) {
-      spotlightRef.current.style.background = `radial-gradient(700px circle at ${glareX.toFixed(1)}% ${glareY.toFixed(1)}%, ${accentColor}48 0%, ${accentColor}25 35%, transparent 75%)`;
+      spotlightRef.current.style.background = `radial-gradient(640px circle at ${glareX.toFixed(1)}% ${glareY.toFixed(1)}%, rgba(240, 179, 81, 0.22) 0%, rgba(181, 84, 28, 0.1) 38%, transparent 74%)`;
     }
   };
 
@@ -71,7 +68,6 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
   };
 
   const projectNumber = String(index + 1).padStart(2, '0');
-  const accentColor = project.accentColor || '#38bdf8';
 
   return (
     <div
@@ -84,148 +80,80 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         onClick={() => onOpenModal(project)}
-        className="group relative flex flex-col justify-between rounded-2xl p-4 sm:p-5 lg:p-6 transition-all duration-300 cursor-pointer overflow-hidden transform-gpu"
+        className="group relative flex flex-col justify-between rounded-2xl p-5 sm:p-6 transition-all duration-200 cursor-pointer overflow-hidden transform-gpu border"
         style={{
           transform: 'perspective(1200px) rotateX(0deg) rotateY(0deg)',
-          backgroundColor: isHovered ? '#151520' : 'rgba(18, 18, 22, 0.92)',
-          borderColor: isHovered ? accentColor : 'rgba(255, 255, 255, 0.08)',
-          borderWidth: '1.5px',
-          borderStyle: 'solid',
+          backgroundColor: isHovered ? '#1a130e' : 'rgba(21, 16, 12, 0.88)',
+          borderColor: isHovered ? 'rgba(240, 179, 81, 0.48)' : 'rgba(232, 185, 117, 0.14)',
           boxShadow: isHovered
-            ? `0 28px 70px -10px ${accentColor}60, 0 0 45px -5px ${accentColor}45, 0 12px 25px -5px rgba(0,0,0,0.8), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25)`
-            : '0 20px 45px -15px rgba(0, 0, 0, 0.6)',
-          transition: 'transform 0.15s ease-out, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease',
+            ? '0 24px 60px -12px rgba(0, 0, 0, 0.85), 0 0 36px -10px rgba(224, 145, 50, 0.28)'
+            : '0 18px 40px -16px rgba(0, 0, 0, 0.65)',
+          transition: 'transform 0.15s ease-out, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease',
         }}
       >
-        {/* Ambient Project Brand Glow on Hover with High-Intensity Spotlight */}
+        {/* Warm Ochre Hover Spotlight */}
         <div
           ref={spotlightRef}
-          className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300 z-0"
+          className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-200 z-0"
           style={{
             opacity: isHovered ? 1 : 0,
-            background: `radial-gradient(700px circle at 50% 50%, ${accentColor}48 0%, ${accentColor}25 35%, transparent 75%)`,
+            background: 'radial-gradient(640px circle at 50% 50%, rgba(240, 179, 81, 0.22) 0%, rgba(181, 84, 28, 0.1) 38%, transparent 74%)',
           }}
         />
 
-        {/* Ambient Top Vivid Accent Edge */}
-        <div
-          className="absolute top-0 left-6 right-6 h-[2px] transition-all duration-300 pointer-events-none z-10"
-          style={{
-            opacity: isHovered ? 1 : 0,
-            background: `linear-gradient(90deg, transparent 0%, ${accentColor} 50%, transparent 100%)`,
-            boxShadow: `0 0 18px 2px ${accentColor}`,
-          }}
-        />
-
-        {/* Card Header: Editorial Counter, Category Badge & Magnetic Action */}
+        {/* Card Header: Clean Unboxed Metadata */}
         <div className="relative z-10">
-          <div className="flex items-center justify-between gap-3 mb-3.5">
-            <div className="flex items-center gap-2.5">
-              <span
-                className="font-mono text-xs font-semibold tracking-widest transition-colors duration-300"
-                style={{ color: isHovered ? accentColor : '#71717a' }}
-              >
-                /{projectNumber}
+          <div className="flex items-center justify-between gap-4 mb-3">
+            <div className="flex items-center gap-2 text-xs text-[#b8a998] truncate">
+              {project.category === 'Web Development' ? (
+                <Code2 className="w-3.5 h-3.5 stroke-[1.5] text-[#f0b351] icon-glow shrink-0" />
+              ) : project.category === 'Product & UI/UX' ? (
+                <Layers className="w-3.5 h-3.5 stroke-[1.5] text-[#f0b351] icon-glow shrink-0" />
+              ) : (
+                <PenTool className="w-3.5 h-3.5 stroke-[1.5] text-[#f0b351] icon-glow shrink-0" />
+              )}
+              <span className="font-mono tabular-nums text-[#e09132] font-medium">
+                {projectNumber}.
               </span>
-              <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono tracking-wider uppercase transition-all duration-300"
-                style={{
-                  backgroundColor: isHovered ? `${accentColor}22` : 'rgba(255, 255, 255, 0.04)',
-                  borderColor: isHovered ? `${accentColor}99` : 'rgba(255, 255, 255, 0.08)',
-                  borderWidth: '1px',
-                  borderStyle: 'solid',
-                  color: isHovered ? '#ffffff' : '#d4d4d8',
-                  boxShadow: isHovered ? `0 0 14px ${accentColor}40` : 'none',
-                }}
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full transition-all duration-300"
-                  style={{
-                    backgroundColor: accentColor,
-                    boxShadow: isHovered ? `0 0 12px 2px ${accentColor}` : `0 0 6px ${accentColor}`,
-                  }}
-                />
-                {project.category}
-              </span>
+              <span className="truncate">{project.category}</span>
             </div>
 
-            {/* Magnetic Proximity Action Button (Signature Mathis feel) */}
-            <MagneticElement radius={60} strength={0.4} innerStrength={0.2} className="z-20">
-              <div
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-medium transition-all duration-300 shadow-sm"
-                style={{
-                  backgroundColor: isHovered ? accentColor : 'rgba(255, 255, 255, 0.06)',
-                  color: isHovered ? '#09090b' : '#a1a1aa',
-                  borderColor: isHovered ? accentColor : 'rgba(255, 255, 255, 0.1)',
-                  borderWidth: '1px',
-                  borderStyle: 'solid',
-                  boxShadow: isHovered ? `0 0 18px ${accentColor}90` : 'none',
-                }}
-                title="View Case Study Details"
+            <MagneticElement radius={55} strength={0.35} innerStrength={0.18} className="z-20 shrink-0">
+              <span
+                className="inline-flex items-center gap-1 text-xs font-medium transition-colors duration-200 whitespace-nowrap"
+                style={{ color: isHovered ? '#f0b351' : '#b8a998' }}
               >
-                <span className="hidden sm:inline font-semibold">Explore</span>
-                <ArrowUpRight className={`w-3 h-3 transition-transform duration-300 ${isHovered ? 'translate-x-0.5 -translate-y-0.5' : ''}`} />
-              </div>
+                <span>Inspect</span>
+                <ArrowUpRight className={`w-3.5 h-3.5 transition-transform duration-200 ${isHovered ? 'translate-x-0.5 -translate-y-0.5' : ''}`} />
+              </span>
             </MagneticElement>
           </div>
 
-          {/* Project Title & Client Strip */}
           <div className="mb-4">
-            <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 mb-1.5">
-              <span
-                className="font-medium transition-colors duration-300"
-                style={{ color: isHovered ? accentColor : '#e4e4e7' }}
-              >
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#847463] mb-1.5">
+              <span className="font-medium text-[#b8a998]">
                 {project.client}
               </span>
-              <span aria-hidden="true" className="text-zinc-600">·</span>
+              <span aria-hidden="true">·</span>
               <span>{project.location}</span>
-              <span aria-hidden="true" className="text-zinc-600">·</span>
-              <span className="text-zinc-500">{project.year}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">{project.year}</span>
             </div>
 
-            <h3
-              className="text-lg sm:text-xl lg:text-2xl font-display font-medium tracking-tight leading-snug transition-colors duration-300"
-              style={{ color: isHovered ? '#ffffff' : '#f4f4f5' }}
-            >
+            <h3 className="text-xl sm:text-2xl font-display font-medium tracking-tight leading-snug text-[#f5efe6] group-hover:text-[#f0b351] transition-colors">
               {project.title}
             </h3>
           </div>
         </div>
 
-        {/* Media Showcase Container with Mathis Biabiany Style Cinematic Framing & Scroll Parallax */}
-        <div
-          className="relative z-10 w-full rounded-xl overflow-hidden bg-[#0c0c10] mb-3.5 group/img shadow-2xl transition-all duration-300"
-          style={{
-            borderColor: isHovered ? `${accentColor}80` : 'rgba(255, 255, 255, 0.08)',
-            borderWidth: '1px',
-            borderStyle: 'solid',
-            boxShadow: isHovered ? `0 14px 35px -8px ${accentColor}35` : 'none',
-          }}
-        >
-          {/* Subtle Browser Minimal Chrome Strip */}
-          <div className="flex items-center justify-between px-3.5 py-2 bg-[#16161b] border-b border-white/[0.06] text-[10px] font-mono text-zinc-400 select-none">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-zinc-700 group-hover/img:bg-rose-500/80 transition-colors" />
-              <span className="w-2 h-2 rounded-full bg-zinc-700 group-hover/img:bg-amber-500/80 transition-colors" />
-              <span className="w-2 h-2 rounded-full bg-zinc-700 group-hover/img:bg-emerald-500/80 transition-colors" />
-            </div>
-            <div className="truncate max-w-[160px] sm:max-w-[220px] text-zinc-400 px-2 py-0.5 rounded-full bg-black/40 border border-white/[0.04] text-center">
-              {project.client.toLowerCase().replace(/[^a-z0-9]/g, '')}.com
-            </div>
-            <div className="flex items-center gap-1.5 text-zinc-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[9px] uppercase tracking-wider text-emerald-400 font-mono">Live</span>
-            </div>
-          </div>
-
-          {/* Media Body with Scroll Parallax Pan */}
-          <div className="relative aspect-[16/9] w-full bg-[#0a0a0e] flex items-center justify-center overflow-hidden">
+        {/* Clean Bordered Media Showcase (No Fake Browser Bar) */}
+        <div className="relative z-10 w-full rounded-xl overflow-hidden bg-[#0c0806] mb-4 border border-[#e8b975]/12 group-hover:border-[#f0b351]/35 transition-colors duration-200">
+          <div className="relative aspect-[16/9] w-full bg-[#0a0705] flex items-center justify-center overflow-hidden">
             {imageError ? (
-              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-black text-white">
-                <Globe className="w-8 h-8 text-amber-400 mb-2" />
-                <p className="text-base font-display font-medium text-zinc-100">{project.title}</p>
-                <p className="text-xs font-mono text-zinc-500 mt-1">{project.technologies.slice(0, 3).join(' · ')}</p>
+              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1b130d] via-[#120c08] to-[#0a0705] text-[#f5efe6]">
+                <Globe className="w-7 h-7 text-[#e09132] mb-2" />
+                <p className="text-base font-display font-medium text-[#f5efe6]">{project.title}</p>
+                <p className="text-xs text-[#847463] mt-1">{project.technologies.slice(0, 3).join(' · ')}</p>
               </div>
             ) : (
               <>
@@ -241,105 +169,48 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
                   className={`w-full h-full object-cover object-top will-change-transform transition-opacity duration-500 ${
                     imageLoaded ? 'opacity-100' : 'opacity-0'
                   }`}
-                  style={{
-                    transformOrigin: 'center center',
-                  }}
+                  style={{ transformOrigin: 'center center' }}
                 />
                 {!imageLoaded && (
-                  <div className="absolute inset-0 bg-zinc-900 animate-pulse flex items-center justify-center">
-                    <span className="text-xs font-mono text-zinc-500">Loading preview...</span>
+                  <div className="absolute inset-0 bg-[#15100c] flex items-center justify-center">
+                    <span className="text-xs text-[#847463]">Loading preview</span>
                   </div>
                 )}
               </>
             )}
 
-            {/* Gradient Overlays for Cinematic Depth */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/80 via-transparent to-transparent pointer-events-none" />
-
-            {/* Center Floating "Explore Case Study" Badge on Hover */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none">
-              <div className="px-4 py-2 rounded-full bg-zinc-950/85 text-white font-mono text-xs font-medium border border-white/20 backdrop-blur-md shadow-2xl flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>Inspect Case Study</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0705]/70 via-transparent to-transparent pointer-events-none" />
           </div>
         </div>
 
-        {/* Technology Badges */}
-        <div className="relative z-10 flex flex-wrap items-center gap-1.5 mb-4">
-          {project.technologies.slice(0, 5).map((tech, tIdx) => (
-            <span
-              key={tech}
-              className="px-2.5 py-1 text-[11px] font-mono rounded-md border transition-all duration-300"
-              style={
-                tIdx === 0 && isHovered
-                  ? {
-                      backgroundColor: `${accentColor}30`,
-                      color: '#ffffff',
-                      borderColor: `${accentColor}99`,
-                      boxShadow: `0 0 10px ${accentColor}30`,
-                    }
-                  : tIdx === 0
-                  ? {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                      color: '#ffffff',
-                      borderColor: 'rgba(255, 255, 255, 0.2)',
-                    }
-                  : {
-                      backgroundColor: isHovered ? `${accentColor}14` : 'rgba(255, 255, 255, 0.03)',
-                      color: isHovered ? '#e4e4e7' : '#a1a1aa',
-                      borderColor: isHovered ? `${accentColor}40` : 'rgba(255, 255, 255, 0.06)',
-                    }
-              }
-            >
-              {tech}
-            </span>
-          ))}
-          {project.technologies.length > 5 && (
-            <span
-              className="px-2 py-1 text-[11px] font-mono transition-colors duration-300"
-              style={{ color: isHovered ? accentColor : '#71717a' }}
-            >
-              +{project.technologies.length - 5}
-            </span>
-          )}
+        {/* Unboxed Tech Stack Line */}
+        <div className="relative z-10 flex items-center gap-2 text-xs text-[#b8a998] leading-relaxed mb-4">
+          <Terminal className="w-3.5 h-3.5 stroke-[1.4] text-[#f0b351] icon-glow shrink-0" />
+          <p className="truncate">
+            {project.technologies.slice(0, 5).join(' · ')}
+            {project.technologies.length > 5 && (
+              <span className="text-[#847463] font-mono ml-1.5">
+                +{project.technologies.length - 5}
+              </span>
+            )}
+          </p>
         </div>
 
-        {/* Card Footer: Role & Direct Action Links */}
-        <div
-          className="relative z-10 pt-4 border-t transition-colors duration-300 flex flex-wrap items-center justify-between gap-3 text-xs font-mono"
-          style={{
-            borderColor: isHovered ? `${accentColor}40` : 'rgba(255, 255, 255, 0.06)',
-          }}
-        >
-          <div className="flex items-center gap-1.5 text-zinc-400">
-            <span className="text-zinc-500">Role:</span>
-            <span
-              className="font-medium truncate max-w-[180px] sm:max-w-[220px] transition-colors duration-300"
-              style={{ color: isHovered ? '#ffffff' : '#e4e4e7' }}
-            >
-              {project.role}
-            </span>
+        {/* Card Footer: Role & Direct Links */}
+        <div className="relative z-10 pt-4 border-t border-[#e8b975]/12 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="text-[#b8a998] truncate max-w-[230px]">
+            <span className="text-[#847463] mr-1.5">Role:</span>
+            <span className="font-medium text-[#f5efe6]">{project.role}</span>
           </div>
 
-          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-3" onClick={(e) => e.stopPropagation()}>
             {project.liveUrl && (
-              <MagneticElement radius={60} strength={0.3}>
+              <MagneticElement radius={55} strength={0.28}>
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all duration-300 cursor-pointer shadow-xs"
-                  style={{
-                    backgroundColor: isHovered ? `${accentColor}25` : 'rgba(255, 255, 255, 0.05)',
-                    color: isHovered ? '#ffffff' : '#d4d4d8',
-                    borderColor: isHovered ? `${accentColor}80` : 'rgba(255, 255, 255, 0.1)',
-                    borderWidth: '1px',
-                    borderStyle: 'solid',
-                    boxShadow: isHovered ? `0 0 12px ${accentColor}35` : 'none',
-                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-medium bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>Live Site</span>
                   <ExternalLink className="w-3 h-3" />
@@ -347,20 +218,12 @@ export const RealProjectCard: React.FC<RealProjectCardProps> = ({
               </MagneticElement>
             )}
             {project.figmaUrl && (
-              <MagneticElement radius={60} strength={0.3}>
+              <MagneticElement radius={55} strength={0.28}>
                 <a
                   href={project.figmaUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all duration-300 cursor-pointer shadow-xs"
-                  style={{
-                    backgroundColor: isHovered ? `${accentColor}25` : 'rgba(255, 255, 255, 0.05)',
-                    color: isHovered ? '#ffffff' : '#d4d4d8',
-                    borderColor: isHovered ? `${accentColor}80` : 'rgba(255, 255, 255, 0.1)',
-                    borderWidth: '1px',
-                    borderStyle: 'solid',
-                    boxShadow: isHovered ? `0 0 12px ${accentColor}35` : 'none',
-                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-medium bg-[#e8b975]/10 hover:bg-[#f0b351] text-[#f5efe6] hover:text-[#0a0705] border border-[#e8b975]/20 hover:border-[#f0b351] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>Figma</span>
                   <ExternalLink className="w-3 h-3" />

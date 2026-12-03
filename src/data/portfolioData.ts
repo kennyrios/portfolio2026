@@ -226,7 +226,6 @@ export const KENNY_PROFILE = {
   preferredName: 'Kenny Rios',
   title: 'AI-Enabled Full-Stack Developer | Web Applications & Digital Solutions',
   location: 'Calgary, Alberta, Canada',
-  phone: '+1 587 836 9256',
   email: 'kennyrgrafico@gmail.com',
   portfolioUrl: 'https://kennyrios.github.io/portfolio2026/',
   archiveUrl: 'https://kennyrios.github.io/projects/',

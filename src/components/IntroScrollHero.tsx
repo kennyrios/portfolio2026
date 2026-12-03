@@ -1,8 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { KennyLogo } from './KennyLogo';
-import { ArrowDown, Sparkles } from 'lucide-react';
+import { ArrowDown, Terminal } from 'lucide-react';
 import { useSectionParallax } from '../hooks/useSectionParallax';
 import bgSunUrl from '../assets/bg_sun.jpeg';
+
+const HERO_BANNER_VIDEO_SRC =
+  '/assets/aistudio/kenny-animation_3b2e4092.mp4';
 
 interface IntroScrollHeroProps {
   onScrollDown: () => void;
@@ -11,27 +14,35 @@ interface IntroScrollHeroProps {
 export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bgImageRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const sunGlowRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const logoWrapperRef = useRef<HTMLDivElement | null>(null);
-  const progressTextRef = useRef<HTMLSpanElement | null>(null);
   const scrimRef = useRef<HTMLDivElement | null>(null);
 
-  // Parallax hook for the background sunlit paper layer (GPU-accelerated)
   const bgParallaxRef = useSectionParallax<HTMLDivElement>({
-    speedY: 0.22,
-    scaleDelta: 0.04,
-    maxTranslateY: 140,
+    speedY: 0.12,
+    scaleDelta: 0.02,
+    maxTranslateY: 48,
   });
 
-  // Secondary floating particles parallax
-  const decorParallaxRef = useSectionParallax<HTMLDivElement>({
-    speedY: -0.15,
-    rotateSpeed: 0.008,
-    maxTranslateY: 90,
-  });
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
 
-  // Zero-rerender interactive mouse & scroll transforms directly applied to DOM nodes
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      video.pause();
+      return;
+    }
+
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
     let mouseX = 0;
     let mouseY = 0;
@@ -41,15 +52,14 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
 
     const handleMouseMove = (e: MouseEvent) => {
       const { innerWidth, innerHeight } = window;
-      targetMouseX = (e.clientX / innerWidth - 0.5) * 16;
-      targetMouseY = (e.clientY / innerHeight - 0.5) * 12;
+      targetMouseX = (e.clientX / innerWidth - 0.5) * 10;
+      targetMouseY = (e.clientY / innerHeight - 0.5) * 8;
     };
 
     const handleScroll = () => {
       const currentY = window.scrollY;
       const maxScroll = window.innerHeight || 800;
 
-      // When the second section has completely overlapped and scrolled past
       if (currentY > maxScroll * 1.15) {
         if (containerRef.current && containerRef.current.style.visibility !== 'hidden') {
           containerRef.current.style.visibility = 'hidden';
@@ -63,7 +73,6 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
 
       const progress = Math.min(1, Math.max(0, currentY / maxScroll));
 
-      // Direct DOM updates - avoids React reconciliation loop entirely
       if (contentRef.current) {
         const translateY = progress * -80;
         const opacity = Math.max(0, 1 - Math.pow(progress, 1.6));
@@ -73,21 +82,15 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
       }
 
       if (logoWrapperRef.current) {
-        const scale = 1 - progress * 0.25;
+        const scale = 1 - progress * 0.22;
         logoWrapperRef.current.style.transform = `scale(${scale.toFixed(3)})`;
       }
 
       if (scrimRef.current) {
-        scrimRef.current.style.opacity = (progress * 0.7).toFixed(3);
-      }
-
-      if (progressTextRef.current) {
-        const pct = Math.round(progress * 100);
-        progressTextRef.current.textContent = pct >= 100 ? 'OVERLAPPED: 100%' : `OVERLAP PARALLAX: ${pct}%`;
+        scrimRef.current.style.opacity = (progress * 0.78).toFixed(3);
       }
     };
 
-    // Smooth mouse lerp loop that runs only when mouse is moving
     let isMouseMoving = false;
     let mouseTimeout: any;
 
@@ -112,7 +115,7 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
       }
 
       if (sunGlowRef.current) {
-        sunGlowRef.current.style.transform = `translate3d(${(mouseX * 1.5).toFixed(2)}px, ${(mouseY * 1.2).toFixed(2)}px, 0)`;
+        sunGlowRef.current.style.transform = `translate3d(${(mouseX * 1.4).toFixed(2)}px, ${(mouseY * 1.2).toFixed(2)}px, 0)`;
       }
 
       if (isMouseMoving || Math.abs(targetMouseX - mouseX) > 0.05 || Math.abs(targetMouseY - mouseY) > 0.05) {
@@ -125,7 +128,6 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
     window.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    // Initial positioning
     handleScroll();
 
     return () => {
@@ -139,11 +141,11 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden select-none z-10"
+      className="relative w-full h-full min-h-screen flex flex-col items-center justify-center px-6 overflow-hidden select-none z-10 bg-[#0a0705]"
     >
-      {/* Parallax Sunlit Paper Layer (bg_sun.jpeg) */}
+      {/* Full-Bleed Looping Hero Banner Background Video */}
       <div
-        className="absolute inset-[-15%] pointer-events-none select-none -z-10 overflow-hidden"
+        className="absolute inset-[-4%] pointer-events-none select-none -z-10 overflow-hidden"
         aria-hidden="true"
       >
         <div
@@ -154,107 +156,89 @@ export const IntroScrollHero: React.FC<IntroScrollHeroProps> = ({ onScrollDown }
             ref={bgImageRef}
             className="w-full h-full will-change-transform"
           >
-            <img
-              src={bgSunUrl}
-              alt=""
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-top opacity-95 scale-[1.05]"
+            <video
+              ref={videoRef}
+              src={HERO_BANNER_VIDEO_SRC}
+              poster={bgSunUrl}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              className="w-full h-full object-cover object-center opacity-100 scale-[1.01]"
             />
           </div>
         </div>
 
-        {/* Dynamic Sunbeam Spotlight Glow overlay */}
+        {/* Subtle Warm Ochre Atmospheric Glow */}
         <div
           ref={sunGlowRef}
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[520px] bg-gradient-to-b from-amber-200/25 via-amber-400/15 to-transparent blur-3xl pointer-events-none mix-blend-screen will-change-transform"
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[440px] bg-gradient-to-b from-[#e09132]/14 via-[#9c4116]/8 to-transparent blur-3xl pointer-events-none mix-blend-screen will-change-transform"
         />
 
-        {/* Soft top gradient to blend with floating Navigation */}
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#09090b]/85 via-[#09090b]/35 to-transparent" />
+        {/* Soft top gradient blending with Navigation */}
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0a0705]/85 via-[#0a0705]/35 to-transparent" />
 
-        {/* Bottom seamless dissolution gradient blending into #09090b before Hero */}
-        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#09090b] via-[#09090b]/75 to-transparent" />
+        {/* Bottom seamless dissolution into Smoked Obsidian Horizon */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0a0705] via-[#0a0705]/65 to-transparent" />
 
-        {/* Gentle dark glaze for editorial typography contrast */}
-        <div className="absolute inset-0 bg-[#09090b]/25 mix-blend-multiply" />
+        {/* Measured radial scrim centered behind typography preserving animated character visibility */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 52% 48% at 50% 50%, rgba(10, 7, 5, 0.56) 0%, rgba(10, 7, 5, 0.24) 62%, rgba(10, 7, 5, 0.08) 100%)',
+          }}
+        />
 
-        {/* Parallax Overlap Receding Dark Scrim */}
+        {/* Parallax Overlap Receding Obsidian Scrim */}
         <div
           ref={scrimRef}
-          className="absolute inset-0 bg-[#09090b] pointer-events-none will-change-[opacity]"
+          className="absolute inset-0 bg-[#0a0705] pointer-events-none will-change-[opacity]"
           style={{ opacity: 0 }}
         />
       </div>
 
-      {/* Decorative architectural grid lines with subtle counter-parallax */}
-      <div
-        ref={decorParallaxRef}
-        className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none will-change-transform"
-      >
-        <div className="w-[560px] h-[280px] border border-dashed border-amber-200/20 rounded-3xl" />
-        <div className="absolute w-[680px] h-[1px] bg-gradient-to-r from-transparent via-amber-200/25 to-transparent" />
-        <div className="absolute h-[380px] w-[1px] bg-gradient-to-b from-transparent via-amber-200/25 to-transparent" />
-      </div>
-
-      {/* Main Foreground Monogram Container */}
+      {/* Main Foreground Editorial Lockup */}
       <div
         ref={contentRef}
-        className="relative flex flex-col items-center text-center space-y-8 z-10 will-change-transform"
+        className="relative flex flex-col items-center text-center space-y-7 z-10 will-change-transform"
       >
-        {/* Curated Status Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-amber-300/20 text-xs font-mono text-amber-100 shadow-lg">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-          <span>Interactive Monogram · First Intro</span>
-        </div>
+        <p className="inline-flex items-center gap-2 text-xs tracking-[0.24em] uppercase text-[#e8b975] drop-shadow-md">
+          <Terminal className="w-3.5 h-3.5 stroke-[1.5] text-[#f0b351] icon-glow" />
+          <span>Kenny Rios · Calgary, Canada</span>
+        </p>
 
-        {/* The Animated Logo with Dynamic Parallax Scale and Amber Radiance */}
         <div
           ref={logoWrapperRef}
           className="relative will-change-transform"
         >
-          {/* Subtle dark backdrop glow behind the monogram for separation */}
-          <div className="absolute -inset-8 rounded-3xl bg-black/35 blur-2xl -z-10" />
+          <div className="absolute -inset-8 rounded-3xl bg-[#0a0705]/45 blur-2xl -z-10" />
 
           <KennyLogo
-            className="w-64 sm:w-80 md:w-96 h-auto drop-shadow-[0_20px_45px_rgba(0,0,0,0.65)]"
-            fillColor="#ffffff"
-            accentColor="#fbbf24"
+            className="w-60 sm:w-76 md:w-92 h-auto drop-shadow-[0_20px_45px_rgba(0,0,0,0.75)]"
+            fillColor="#f5efe6"
+            accentColor="#e09132"
           />
 
-          {/* Luminous warm sun halo */}
           <div
-            className="absolute -inset-10 rounded-full bg-amber-400/20 blur-3xl -z-10 pointer-events-none"
+            className="absolute -inset-10 rounded-full bg-[#e09132]/14 blur-3xl -z-10 pointer-events-none"
           />
         </div>
 
-        {/* Brand Subtitle & Role */}
-        <div className="space-y-2 pointer-events-auto">
-          <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.28em] text-amber-100/90 font-medium drop-shadow-md">
-            Senior Web Designer & Frontend Architect
-          </p>
-          <p className="text-sm sm:text-base font-light text-zinc-200 drop-shadow">
-            Avenue Living · Mini Mall Storage · Able Group
-          </p>
-        </div>
+        <p className="text-2xl sm:text-3xl font-display italic font-normal text-[#f5efe6] tracking-normal drop-shadow-md">
+          Full-Stack Developer & Solutions Architect
+        </p>
 
-        {/* Scroll Cue Button */}
         <button
           type="button"
           onClick={onScrollDown}
-          className="pointer-events-auto mt-4 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-amber-100 text-zinc-950 text-xs font-mono font-semibold transition-all shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:shadow-[0_16px_36px_rgba(251,191,36,0.3)] cursor-pointer group hover:scale-[1.02]"
+          className="pointer-events-auto mt-2 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#f5efe6] hover:bg-[#f0b351] text-[#0a0705] text-xs font-semibold tracking-wide transition-all shadow-[0_12px_30px_rgba(0,0,0,0.45)] cursor-pointer group hover:scale-[1.02] whitespace-nowrap"
         >
           <span>Enter Portfolio</span>
-          <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform text-zinc-900" />
+          <ArrowDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform text-[#0a0705]" />
         </button>
-      </div>
-
-      {/* Bottom coordinate tick marks */}
-      <div className="absolute bottom-6 flex items-center gap-6 sm:gap-8 text-[11px] font-mono text-amber-100/70 drop-shadow">
-        <span>01 // MONOGRAM</span>
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]" />
-        <span ref={progressTextRef}>SCROLL PARALLAX: 0%</span>
       </div>
     </div>
   );
