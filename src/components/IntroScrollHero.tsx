@@ -3,9 +3,9 @@ import { KennyLogo } from './KennyLogo';
 import { ArrowDown, Terminal } from 'lucide-react';
 import { useSectionParallax } from '../hooks/useSectionParallax';
 import bgSunUrl from '../assets/bg_sun.jpeg';
+import heroVideoUrl from '../assets/kenny-animation.mp4';
 
-const HERO_BANNER_VIDEO_SRC =
-  '/assets/aistudio/kenny-animation_3b2e4092.mp4';
+const HERO_BANNER_VIDEO_SRC = heroVideoUrl;
 
 interface IntroScrollHeroProps {
   onScrollDown: () => void;
